@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk ke Akun — Desain Login Modern</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .brand-mesh {
+      background:
+        radial-gradient(at 15% 20%, rgba(99, 102, 241, 0.55) 0px, transparent 55%),
+        radial-gradient(at 85% 15%, rgba(14, 165, 233, 0.45) 0px, transparent 50%),
+        radial-gradient(at 80% 85%, rgba(168, 85, 247, 0.45) 0px, transparent 55%),
+        linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Theme Toggle -->
+  <button
+    id="themeToggle"
+    type="button"
+    aria-label="Ubah tema"
+    class="fixed top-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+  >
+    <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
+    <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
+    <span id="themeLabel">Mode Gelap</span>
+  </button>
+
+  <!-- Main Auth Card -->
+  <main class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-300/50 dark:shadow-black/50 border border-slate-200/80 dark:border-slate-800 overflow-hidden grid grid-cols-1 md:grid-cols-12">
+
+    <!-- Left Visual / Brand Panel -->
+    <section class="brand-mesh relative md:col-span-5 p-8 sm:p-10 text-white flex flex-col justify-between min-h-[220px] md:min-h-[540px]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-indigo-200"></i>
+        </div>
+        <span class="text-lg font-semibold tracking-tight">NusantaraID</span>
+      </div>
+
+      <div class="my-6 md:my-0">
+        <h2 class="text-2xl sm:text-3xl font-bold leading-tight tracking-tight">
+          Akses cepat, aman, dan nyaman.
+        </h2>
+        <p class="mt-3 text-sm text-slate-200/90 leading-relaxed">
+          Kelola ruang kerja Anda dari satu tempat dengan autentikasi username dan password yang bersih.
+        </p>
+      </div>
+
+      <div class="hidden md:block glass-card rounded-xl p-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-indigo-500/30 border border-indigo-300/30 flex items-center justify-center shrink-0">
+            <i data-lucide="lock" class="w-5 h-5 text-indigo-100"></i>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-white">Koneksi Terenkripsi</p>
+            <p class="text-xs text-slate-300 mt-0.5">Demo interaktif — tidak mengirim data ke server.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Form Panel -->
+    <section class="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+
+      <!-- Auth View -->
+      <div id="authView">
+        <!-- Mode Switcher Tabs -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6 w-full sm:w-auto">
+          <button
+            type="button"
+            id="tabLogin"
+            class="flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition"
+          >
+            Masuk
+          </button>
+          <button
+            type="button"
+            id="tabRegister"
+            class="flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+          >
+            Daftar
+          </button>
+        </div>
+
+        <div class="mb-6">
+          <h1 id="formHeading" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Selamat datang kembali
+          </h1>
+          <p id="formSubheading" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Masukkan username dan password Anda untuk melanjutkan.
+          </p>
+        </div>
+
+        <!-- Inline Error Alert -->
+        <div
+          id="errorAlert"
+          role="alert"
+          class="hidden mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/50 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300"
+        >
+          <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+          <span id="errorText"></span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4" novalidate>
+          <div>
+            <label for="loginUsername" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Username
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </span>
+              <input
+                id="loginUsername"
+                name="username"
+                type="text"
+                autocomplete="username"
+                placeholder="contoh: budi.santoso"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="loginPassword" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Password
+              </label>
+              <button
+                type="button"
+                id="forgotBtn"
+                class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline focus:outline-none"
+              >
+                Lupa password?
+              </button>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+              </span>
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Masukkan password Anda"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-11 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                required
+              />
+              <button
+                type="button"
+                id="toggleLoginPw"
+                aria-label="Tampilkan atau sembunyikan password"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              >
+                <i data-lucide="eye" id="loginEyeOpen" class="w-4 h-4"></i>
+                <i data-lucide="eye-off" id="loginEyeOff" class="w-4 h-4 hidden"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                id="rememberMe"
+                type="checkbox"
+                class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span class="text-sm text-slate-600 dark:text-slate-400">Ingat saya</span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            id="loginSubmitBtn"
+            class="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm py-3 px-4 shadow-md shadow-indigo-500/20 transition disabled:opacity-70"
+          >
+            <span id="loginBtnText">Masuk</span>
+            <i data-lucide="arrow-right" id="loginBtnIcon" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Register Form (Hidden by default) -->
+        <form id="registerForm" class="space-y-4 hidden" novalidate>
+          <div>
+            <label for="regUsername" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Username baru
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+              </span>
+              <input
+                id="regUsername"
+                type="text"
+                placeholder="minimal 4 karakter"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="regPassword" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </span>
+              <input
+                id="regPassword"
+                type="password"
+                placeholder="minimal 6 karakter"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-11 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                required
+              />
+              <button
+                type="button"
+                id="toggleRegPw"
+                aria-label="Tampilkan atau sembunyikan password"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              >
+                <i data-lucide="eye" id="regEyeOpen" class="w-4 h-4"></i>
+                <i data-lucide="eye-off" id="regEyeOff" class="w-4 h-4 hidden"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="regConfirm" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Konfirmasi password
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </span>
+              <input
+                id="regConfirm"
+                type="password"
+                placeholder="ulangi password"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm py-3 px-4 shadow-md shadow-indigo-500/20 transition"
+          >
+            <span>Buat Akun</span>
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Hint for Demo -->
+        <p class="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
+          Demo: gunakan username apa saja dan password minimal 6 karakter.
+        </p>
+      </div>
+
+      <!-- Logged-in Success Preview View -->
+      <div id="successView" class="hidden text-center py-6">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">
+          Berhasil masuk!
+        </h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          Selamat datang, <span id="signedInUser" class="font-semibold text-slate-900 dark:text-white"></span>.
+        </p>
+        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500" id="rememberNote"></p>
+        <button
+          type="button"
+          id="logoutBtn"
+          class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm py-2.5 px-5 transition"
+        >
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar & Kembali ke Login</span>
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div
+    id="forgotModal"
+    class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+  >
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <div class="flex items-start justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset Password</h3>
+        <button
+          type="button"
+          id="closeForgotModal"
+          aria-label="Tutup modal"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+        Masukkan username Anda untuk mensimulasikan pengiriman tautan reset password.
+      </p>
+      <form id="forgotForm" class="space-y-3">
+        <input
+          id="forgotUsername"
+          type="text"
+          placeholder="Username Anda"
+          class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+          required
+        />
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="cancelForgotBtn"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition"
+          >
+            Kirim Tautan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-300 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 text-sm font-medium shadow-lg"
+  ></div>
+
+  <script>
+    lucide.createIcons();
+
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(dark) {
+      htmlEl.classList.toggle('dark', dark);
+      themeIconMoon.classList.toggle('hidden', dark);
+      themeIconSun.classList.toggle('hidden', !dark);
+      themeLabel.textContent = dark ? 'Mode Terang' : 'Mode Gelap';
+      try {
+        localStorage.setItem('login_theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem('login_theme');
+      if (savedTheme === 'dark') applyTheme(true);
+    } catch (e) {}
+
+    themeToggle.addEventListener('click', () => {
+      applyTheme(!htmlEl.classList.contains('dark'));
+    });
+
+    // Toast helper
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // Error alert helper
+    const errorAlert = document.getElementById('errorAlert');
+    const errorText = document.getElementById('errorText');
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorAlert.classList.remove('hidden');
+    }
+    function hideError() {
+      errorAlert.classList.add('hidden');
+    }
+
+    // Tabs: Login / Register
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const formHeading = document.getElementById('formHeading');
+    const formSubheading = document.getElementById('formSubheading');
+
+    function setTab(mode) {
+      hideError();
+      const isLogin = mode === 'login';
+      loginForm.classList.toggle('hidden', !isLogin);
+      registerForm.classList.toggle('hidden', isLogin);
+
+      tabLogin.className = isLogin
+        ? 'flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition'
+        : 'flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+
+      tabRegister.className = !isLogin
+        ? 'flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition'
+        : 'flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+
+      formHeading.textContent = isLogin ? 'Selamat datang kembali' : 'Buat akun baru';
+      formSubheading.textContent = isLogin
+        ? 'Masukkan username dan password Anda untuk melanjutkan.'
+        : 'Isi username dan password untuk mencoba alur pendaftaran.';
+    }
+
+    tabLogin.addEventListener('click', () => setTab('login'));
+    tabRegister.addEventListener('click', () => setTab('register'));
+
+    // Toggle password visibility
+    function bindPwToggle(btnId, inputId, openId, offId) {
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(inputId);
+      const openIcon = document.getElementById(openId);
+      const offIcon = document.getElementById(offId);
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        openIcon.classList.toggle('hidden', show);
+        offIcon.classList.toggle('hidden', !show);
+      });
+    }
+    bindPwToggle('toggleLoginPw', 'loginPassword', 'loginEyeOpen', 'loginEyeOff');
+    bindPwToggle('toggleRegPw', 'regPassword', 'regEyeOpen', 'regEyeOff');
+
+    // Login Submit
+    const authView = document.getElementById('authView');
+    const successView = document.getElementById('successView');
+    const signedInUser = document.getElementById('signedInUser');
+    const rememberNote = document.getElementById('rememberNote');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    const loginBtnText = document.getElementById('loginBtnText');
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const remember = document.getElementById('rememberMe').checked;
+
+      if (!username) {
+        showError('Username tidak boleh kosong.');
+        return;
+      }
+      if (password.length < 6) {
+        showError('Password minimal harus 6 karakter.');
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      loginBtnText.textContent = 'Memproses...';
+
+      setTimeout(() => {
+        loginSubmitBtn.disabled = false;
+        loginBtnText.textContent = 'Masuk';
+        signedInUser.textContent = username;
+        rememberNote.textContent = remember
+          ? 'Opsi "Ingat saya" aktif untuk sesi demo ini.'
+          : 'Sesi sementara (demo tanpa backend).';
+        authView.classList.add('hidden');
+        successView.classList.remove('hidden');
+        localStorage.setItem('sv_user', JSON.stringify(username));
+        location.href = '../laman_user/beranda_user.html';
+      }, 600);
+    });
+
+    // Register Submit
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPw = document.getElementById('regConfirm').value;
+
+      if (username.length < 4) {
+        showError('Username baru minimal 4 karakter.');
+        return;
+      }
+      if (password.length < 6) {
+        showError('Password minimal harus 6 karakter.');
+        return;
+      }
+      if (password !== confirmPw) {
+        showError('Konfirmasi password tidak cocok.');
+        return;
+      }
+
+      document.getElementById('loginUsername').value = username;
+      document.getElementById('loginPassword').value = '';
+      registerForm.reset();
+      setTab('login');
+      showToast('Akun "' + username + '" siap digunakan (demo).');
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      successView.classList.add('hidden');
+      authView.classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    });
+
+    // Forgot Password Modal
+    const forgotModal = document.getElementById('forgotModal');
+    const closeForgot = () => forgotModal.classList.add('hidden');
+    document.getElementById('forgotBtn').addEventListener('click', () => {
+      forgotModal.classList.remove('hidden');
+      document.getElementById('forgotUsername').focus();
+    });
+    document.getElementById('closeForgotModal').addEventListener('click', closeForgot);
+    document.getElementById('cancelForgotBtn').addEventListener('click', closeForgot);
+    forgotModal.addEventListener('click', (e) => {
+      if (e.target === forgotModal) closeForgot();
+    });
+    document.getElementById('forgotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('forgotUsername').value.trim();
+      if (!u) return;
+      document.getElementById('forgotForm').reset();
+      closeForgot();
+      showToast('Tautan reset dikirim untuk "' + u + '" (simulasi).');
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

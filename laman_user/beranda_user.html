@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda User — Video & Konten VIP</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ===================== PROFILE BORDER HEADER ===================== -->
+    <header class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-200 dark:border-indigo-900/70 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <!-- Profile Avatar with Border -->
+        <div class="w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-indigo-600 via-violet-500 to-sky-400 shrink-0">
+          <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-lg font-bold text-indigo-700 dark:text-indigo-300">
+            BS
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-bold text-slate-900 dark:text-white truncate">Budi Santoso</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+              Member
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">@budi.santoso • <span id="unlockedCount">0</span> video VIP terbuka</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-end sm:self-center">
+        <button
+          id="themeToggle"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 transition"
+        >
+          <i data-lucide="moon" id="themeMoon" class="w-4 h-4"></i>
+          <i data-lucide="sun" id="themeSun" class="w-4 h-4 hidden"></i>
+          <span id="themeText">Mode Gelap</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== SEARCH & FILTER BAR ===================== -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari judul video atau nama kreator..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+          />
+        </div>
+
+        <!-- Sort Select -->
+        <div class="sm:w-48">
+          <select
+            id="sortSelect"
+            aria-label="Urutkan video"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          >
+            <option value="default">Urutkan: Terbaru</option>
+            <option value="likes">Paling Disukai</option>
+            <option value="price">Harga Terendah (VIP)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1 inline-flex items-center gap-1">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          Filter:
+        </span>
+        <button data-filter="all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white transition">
+          Semua
+        </button>
+        <button data-filter="free" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Gratis
+        </button>
+        <button data-filter="vip" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          VIP
+        </button>
+        <button data-filter="liked" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Disukai
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== VIDEO GRID ===================== -->
+    <section>
+      <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="emptyState" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
+        <i data-lucide="video-off" class="w-10 h-10 mx-auto text-slate-400 mb-3"></i>
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Video tidak ditemukan</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba ubah kata kunci pencarian atau filter Anda.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================== BUY VIP MODAL ===================== -->
+  <div id="buyModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <i data-lucide="crown" class="w-5 h-5"></i>
+          </div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Buka Video VIP</h2>
+        </div>
+        <button id="closeBuyModal" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-1" id="buyTitle"></p>
+      <p class="text-lg font-bold text-amber-600 dark:text-amber-400 mb-5" id="buyPrice"></p>
+      <img id="payQr" alt="QR DANA" class="w-52 h-52 mx-auto object-contain bg-white rounded-xl p-2 border" />
+      <p class="text-xs text-center mt-1">Penerima: <b id="payName"></b></p>
+      <p class="text-xs my-3">1. Scan QR dan bayar sesuai harga. 2. Unggah screenshot bukti. 3. Klik Konfirmasi.</p>
+      <input id="proofInput" type="file" accept="image/*" class="w-full text-xs mb-2" />
+      <div id="payResult" class="text-xs my-3"></div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelBuyBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Batal
+        </button>
+        <button id="confirmBuyBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+          Konfirmasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VIDEO PLAYER MODAL ===================== -->
+  <div id="playerModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl">
+      <div class="aspect-video bg-slate-900 flex flex-col items-center justify-center text-white relative p-6 text-center" id="playerStage">
+        <button id="closePlayerModal" type="button" class="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-black/75 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <video id="playerVideo" controls class="w-full h-full"></video>
+        <p class="text-xs font-bold mt-1" id="playerTitle"></p>
+      </div>
+      <div class="p-4 flex items-center justify-between text-sm">
+        <span id="playerCreator" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+        <span id="playerDuration" class="text-xs font-mono text-slate-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-300 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 text-sm font-medium shadow-lg"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/payment.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/comments.js"></script>
+  <script>
+    const user = Store.get('user', null);
+    if (!user) location.replace('../dasboard_login_user/login.html');
+    const DEMO = '../assets/image/video-contoh.mp4';
+    const videos = [
+      {
+        id: 1,
+        title: 'Panduan Dasar Desain UI Modern untuk Pemula',
+        creator: 'Studio Kreatif',
+        duration: '12:45',
+        vip: false,
+        price: 0,
+        unlocked: true,
+        likes: 128,
+        dislikes: 4,
+        reaction: null,
+        gradient: 'from-indigo-600 via-blue-600 to-cyan-500',
+      },
+      {
+        id: 2,
+        title: 'Masterclass Editing Video Sinematik di HP',
+        creator: 'Raka Visual',
+        duration: '24:10',
+        vip: true,
+        price: 25000,
+        unlocked: false,
+        likes: 342,
+        dislikes: 6,
+        reaction: null,
+        gradient: 'from-amber-600 via-orange-600 to-rose-600',
+      },
+      {
+        id: 3,
+        title: 'Tips Fotografi Produk dengan Cahaya Alami',
+        creator: 'Lensa Nusantara',
+        duration: '09:18',
+        vip: false,
+        price: 0,
+        unlocked: true,
+        likes: 94,
+        dislikes: 2,
+        reaction: 'like',
+        gradient: 'from-emerald-600 via-teal-600 to-sky-600',
+      },
+      {
+        id: 4,
+        title: 'Kelas Eksklusif: Membangun Brand Digital',
+        creator: 'Dewi Strategy',
+        duration: '41:05',
+        vip: true,
+        price: 49000,
+        unlocked: false,
+        likes: 512,
+        dislikes: 9,
+        reaction: null,
+        gradient: 'from-purple-700 via-fuchsia-600 to-pink-600',
+      },
+      {
+        id: 5,
+        title: 'Cara Membuat Animasi Teks Halus & Menarik',
+        creator: 'Motion Lab ID',
+        duration: '15:30',
+        vip: false,
+        price: 0,
+        unlocked: true,
+        likes: 76,
+        dislikes: 1,
+        reaction: null,
+        gradient: 'from-sky-600 via-indigo-600 to-violet-600',
+      },
+      {
+        id: 6,
+        title: 'Bundle VIP: Teknik Color Grading Profesional',
+        creator: 'CineRoom ID',
+        duration: '52:20',
+        vip: true,
+        price: 75000,
+        unlocked: false,
+        likes: 689,
+        dislikes: 11,
+        reaction: null,
+        gradient: 'from-slate-800 via-amber-700 to-yellow-600',
+      },
+    ];
+
+    Store.get('videos', []).forEach((v) => videos.unshift({ ...v, title: esc(v.title), creator: 'Admin', duration: 'Video', unlocked: !v.vip, likes: 0, dislikes: 0, reaction: null, gradient: 'from-indigo-600 to-violet-600' }));
+    const myKey = 'owned_' + user;
+    Store.get(myKey, []).forEach((id) => { const v = videos.find((x) => x.id === id); if (v) v.unlocked = true; });
+    document.querySelector('header h1').textContent = user || '';
+    document.querySelector('header p').firstChild.textContent = '';
+    document.getElementById('themeToggle').insertAdjacentHTML('afterend', '<button id="userLogout" class="text-xs font-semibold text-rose-600">Keluar</button>');
+    document.getElementById('userLogout').onclick = () => { sb.auth.signOut().then(() => location.href = '../index.html'); };
+
+    let activeFilter = 'all';
+    let pendingBuyId = null;
+
+    const formatRp = (n) => 'Rp ' + n.toLocaleString('id-ID');
+
+    // Theme
+    const htmlEl = document.documentElement;
+    function applyTheme(dark) {
+      htmlEl.classList.toggle('dark', dark);
+      document.getElementById('themeMoon').classList.toggle('hidden', dark);
+      document.getElementById('themeSun').classList.toggle('hidden', !dark);
+      document.getElementById('themeText').textContent = dark ? 'Mode Terang' : 'Mode Gelap';
+      try { localStorage.setItem('user_home_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+    try { if (localStorage.getItem('user_home_theme') === 'dark') applyTheme(true); } catch (e) {}
+    document.getElementById('themeToggle').addEventListener('click', () => applyTheme(!htmlEl.classList.contains('dark')));
+
+    // Toast
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // Render Grid
+    const videoGrid = document.getElementById('videoGrid');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+
+    function renderVideos() {
+      const q = searchInput.value.trim().toLowerCase();
+      let list = videos.filter((v) => {
+        const matchQ = v.title.toLowerCase().includes(q) || v.creator.toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (activeFilter === 'free') return !v.vip;
+        if (activeFilter === 'vip') return v.vip;
+        if (activeFilter === 'liked') return v.reaction === 'like';
+        return true;
+      });
+
+      const sort = sortSelect.value;
+      if (sort === 'likes') list = [...list].sort((a, b) => b.likes - a.likes);
+      if (sort === 'price') list = [...list].sort((a, b) => a.price - b.price);
+
+      const unlocked = videos.filter((v) => v.vip && v.unlocked).length;
+      document.getElementById('unlockedCount').textContent = unlocked;
+
+      if (list.length === 0) {
+        videoGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      videoGrid.innerHTML = list.map((v) => {
+        const isLocked = v.vip && !v.unlocked;
+        const likeActive = v.reaction === 'like';
+        const dislikeActive = v.reaction === 'dislike';
+
+        const cardBorder = v.vip
+          ? 'border-amber-300/80 dark:border-amber-700/70'
+          : 'border-slate-200 dark:border-slate-800';
+
+        const centerOverlay = isLocked
+          ? `<div class="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center">
+               <div class="w-14 h-14 rounded-full bg-white/20 border border-white/40 backdrop-blur-md flex items-center justify-center shadow-lg">
+                 <i data-lucide="lock" class="w-6 h-6 text-white"></i>
+               </div>
+             </div>`
+          : `<button data-play-id="${v.id}" type="button" aria-label="Putar video" class="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/30 transition group">
+               <div class="w-12 h-12 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                 <i data-lucide="play" class="w-5 h-5 fill-slate-900 ml-0.5"></i>
+               </div>
+             </button>`;
+
+        const bottomAction = isLocked
+          ? `<button data-buy-id="${v.id}" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-semibold text-sm py-2.5 px-4 shadow-sm transition">
+               <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+               <span>Beli ${formatRp(v.price)}</span>
+             </button>`
+          : `<div class="flex items-center gap-2">
+               <button data-like-id="${v.id}" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                 likeActive
+                   ? 'bg-indigo-600 border-indigo-600 text-white'
+                   : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+               }">
+                 <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                 <span>Like (${v.likes})</span>
+               </button>
+               <button data-dislike-id="${v.id}" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                 dislikeActive
+                   ? 'bg-rose-600 border-rose-600 text-white'
+                   : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+               }">
+                 <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+                 <span>Unlike (${v.dislikes})</span>
+               </button>
+             </div>`;
+
+        const download = v.vip && !isLocked
+          ? `<button data-download-id="${v.id}" type="button" class="mt-2 w-full rounded-xl bg-emerald-600 text-white text-xs font-semibold py-2">Download Video</button>`
+          : '';
+
+        return `
+          <article class="flex flex-col">
+            <!-- Video Box Border -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${cardBorder} overflow-hidden shadow-sm flex flex-col h-full">
+              <!-- Thumbnail -->
+              <div class="relative aspect-video bg-gradient-to-br ${v.gradient} overflow-hidden">
+                ${v.vip
+                  ? `<span class="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold uppercase tracking-wide shadow">
+                       <i data-lucide="crown" class="w-3 h-3"></i>
+                       VIP
+                     </span>`
+                  : `<span class="absolute top-2.5 left-2.5 z-10 inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/95 text-white text-[11px] font-semibold shadow">
+                       Gratis
+                     </span>`
+                }
+                <span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-mono">
+                  ${v.duration}
+                </span>
+                ${centerOverlay}
+              </div>
+
+              <!-- Info -->
+              <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                  ${v.title}
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${v.creator}</p>
+                ${v.desc ? `<p class="text-xs mt-1 text-slate-600 dark:text-slate-300 whitespace-pre-line break-words">${esc(v.desc)}</p>` : ''}
+              </div>
+            </div>
+
+            <!-- Action Below Border -->
+            <div class="mt-2.5">
+              ${bottomAction}${download}
+              ${isLocked ? '' : `<button data-comment-id="${v.id}" type="button" class="mt-2 w-full rounded-xl border border-indigo-300 text-indigo-600 text-xs font-semibold py-2">Komentar (${Comments.count(v.id)})</button>`}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Event Delegation on Video Grid
+    videoGrid.addEventListener('click', async (e) => {
+      const cm = e.target.closest('[data-comment-id]');
+      if (cm) {
+        const v = videos.find((x) => x.id === Number(cm.dataset.commentId));
+        return Comments.open(v.id, new DOMParser().parseFromString(v.title, 'text/html').body.textContent, renderVideos);
+      }
+      const dl = e.target.closest('[data-download-id]');
+      if (dl) {
+        const v = videos.find((x) => x.id === Number(dl.dataset.downloadId));
+        if (!v || !v.unlocked) return;
+        const a = document.createElement('a');
+        a.href = await videoUrl(v, true); a.download = 'video-' + v.id + '.mp4'; a.click();
+        return;
+      }
+      const likeBtn = e.target.closest('[data-like-id]');
+      if (likeBtn) {
+        const v = videos.find((x) => x.id === Number(likeBtn.dataset.likeId));
+        if (!v) return;
+        if (v.reaction === 'like') {
+          v.reaction = null;
+          v.likes--;
+        } else {
+          if (v.reaction === 'dislike') v.dislikes--;
+          v.reaction = 'like';
+          v.likes++;
+        }
+        renderVideos();
+        return;
+      }
+
+      const dislikeBtn = e.target.closest('[data-dislike-id]');
+      if (dislikeBtn) {
+        const v = videos.find((x) => x.id === Number(dislikeBtn.dataset.dislikeId));
+        if (!v) return;
+        if (v.reaction === 'dislike') {
+          v.reaction = null;
+          v.dislikes--;
+        } else {
+          if (v.reaction === 'like') v.likes--;
+          v.reaction = 'dislike';
+          v.dislikes++;
+        }
+        renderVideos();
+        return;
+      }
+
+      const buyBtn = e.target.closest('[data-buy-id]');
+      if (buyBtn) {
+        const v = videos.find((x) => x.id === Number(buyBtn.dataset.buyId));
+        if (!v) return;
+        pendingBuyId = v.id;
+        document.getElementById('buyTitle').textContent = v.title;
+        document.getElementById('buyPrice').textContent = formatRp(v.price);
+        document.getElementById('payQr').src = settings.qr_image || '../assets/image/qr-code.png';
+        document.getElementById('payName').textContent = settings.dana_name || '(admin belum mengisi nama penerima)';
+        document.getElementById('proofInput').value = '';
+        document.getElementById('payResult').innerHTML = '';
+        document.getElementById('buyModal').classList.remove('hidden');
+        return;
+      }
+
+      const playBtn = e.target.closest('[data-play-id]');
+      if (playBtn) {
+        const v = videos.find((x) => x.id === Number(playBtn.dataset.playId));
+        if (!v) return;
+        document.getElementById('playerTitle').textContent = v.title;
+        document.getElementById('playerCreator').textContent = v.creator;
+        document.getElementById('playerDuration').textContent = v.duration;
+        document.getElementById('playerVideo').src = await videoUrl(v);
+        document.getElementById('playerModal').classList.remove('hidden');
+      }
+    });
+
+    // Search & Filters
+    searchInput.addEventListener('input', renderVideos);
+    sortSelect.addEventListener('change', renderVideos);
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach((c) => {
+          const active = c.dataset.filter === activeFilter;
+          c.className = active
+            ? 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white transition'
+            : 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        });
+        renderVideos();
+      });
+    });
+
+    // Buy Modal Handlers
+    const buyModal = document.getElementById('buyModal');
+    const closeBuy = () => {
+      buyModal.classList.add('hidden');
+      pendingBuyId = null;
+    };
+    document.getElementById('closeBuyModal').addEventListener('click', closeBuy);
+    document.getElementById('cancelBuyBtn').addEventListener('click', closeBuy);
+    buyModal.addEventListener('click', (e) => { if (e.target === buyModal) closeBuy(); });
+    const confirmBtn = document.getElementById('confirmBuyBtn');
+    confirmBtn.addEventListener('click', async () => {
+      const v = videos.find((x) => x.id === pendingBuyId);
+      const file = document.getElementById('proofInput').files[0];
+      const out = document.getElementById('payResult');
+      if (!v) return;
+      if (!file) { out.textContent = 'Unggah bukti transaksi dulu.'; return; }
+      confirmBtn.disabled = true;
+      try { await submitOrder(v, file, out); } catch (err) { out.textContent = 'Gagal: ' + err.message; }
+      confirmBtn.disabled = false;
+    });
+
+    // Player Modal Handlers
+    const playerModal = document.getElementById('playerModal');
+    const closePlayer = () => { document.getElementById('playerVideo').pause(); playerModal.classList.add('hidden'); };
+    document.getElementById('closePlayerModal').addEventListener('click', closePlayer);
+    playerModal.addEventListener('click', (e) => { if (e.target === playerModal) closePlayer(); });
+
+    renderVideos();
+  </script>
+  <script src="../js/user-db.js"></script>
+</body>
+</html>

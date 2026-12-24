@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halaman Utama Admin — Upload, Statistik & Saldo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex">
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebarBackdrop" class="hidden fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside
+    id="sidebar"
+    class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200"
+  >
+    <!-- Brand -->
+    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </div>
+        <span class="font-bold text-slate-900 dark:text-white tracking-tight">Panel Admin</span>
+      </div>
+      <button id="closeSidebarBtn" type="button" class="lg:hidden text-slate-400 hover:text-slate-700 dark:hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Admin Profile Card in Sidebar -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 p-3 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+          AD
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-slate-900 dark:text-white truncate">Andi Pratama</p>
+          <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold uppercase tracking-wider">
+            <i data-lucide="shield" class="w-3 h-3"></i>
+            Admin
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Navigation -->
+    <nav class="flex-1 p-4 space-y-1.5">
+      <button data-nav="stats" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Info Statistik</span>
+      </button>
+      <button data-nav="upload" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+        <span>Upload Video</span>
+      </button>
+      <button data-nav="balance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i data-lucide="wallet" class="w-4 h-4"></i>
+        <span>Saldo & QR-Code</span>
+      </button>
+      <a href="../index.html" onclick="sb.auth.signOut(); localStorage.removeItem('sv_admin')" class="block px-3.5 py-2.5 text-sm text-rose-600">Keluar</a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <button
+        id="themeToggle"
+        type="button"
+        class="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 transition"
+      >
+        <i data-lucide="moon" id="themeMoon" class="w-4 h-4"></i>
+        <i data-lucide="sun" id="themeSun" class="w-4 h-4 hidden"></i>
+        <span id="themeText">Mode Gelap</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header -->
+    <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="openSidebarBtn" type="button" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <h1 id="pageTitle" class="text-lg font-bold text-slate-900 dark:text-white truncate">Info Statistik</h1>
+      </div>
+
+      <!-- Header Profile Badge -->
+      <div class="flex items-center gap-2.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-1 pl-1.5 pr-3">
+        <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center">
+          AD
+        </div>
+        <span id="profileName" class="text-xs font-semibold text-slate-900 dark:text-white hidden sm:inline"></span>
+        <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wide">Admin</span>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+      <!-- ===================== SECTION: INFO STATISTIK ===================== -->
+      <section id="tab-stats" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Jumlah Video Di-upload -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Video Di-upload</span>
+              <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="video" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="statVideos" class="text-2xl font-bold mt-3 text-slate-900 dark:text-white">24</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Total koleksi video</p>
+          </div>
+
+          <!-- Video VIP Terjual -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Video VIP Terjual</span>
+              <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="statVipSold" class="text-2xl font-bold mt-3 text-slate-900 dark:text-white">148</p>
+            <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">Transaksi sukses</p>
+          </div>
+
+          <!-- Jumlah User -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Jumlah User</span>
+              <span class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/70 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="statUsers" class="text-2xl font-bold mt-3 text-slate-900 dark:text-white">1,284</p>
+            <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">+12% bulan ini</p>
+          </div>
+
+          <!-- Total Uang Didapat -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Uang Didapat</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="statRevenue" class="text-2xl font-bold mt-3 text-emerald-600 dark:text-emerald-400">Rp 6.850.000</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pendapatan kotor (demo)</p>
+          </div>
+        </div>
+
+        <!-- Revenue Chart -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Grafik Pendapatan Mingguan (Rp)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Simulasi penjualan video VIP dalam 7 hari terakhir</p>
+          <div class="relative h-72 w-full">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION: UPLOAD VIDEO ===================== -->
+      <section id="tab-upload" class="hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1">Upload Video Baru</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Unggah file video, isi judul dan deskripsi, lalu atur akses Gratis atau VIP.</p>
+
+          <form id="uploadForm" class="space-y-4">
+            <!-- File Dropzone -->
+            <div>
+              <input id="videoFile" type="text" placeholder="Nama file di Backblaze, mis. video1.mp4" class="w-full rounded-xl border p-2 text-sm text-slate-900" />
+              
+            </div>
+
+            <!-- Input Judul -->
+            <div>
+              <label for="videoTitle" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Video</label>
+              <input
+                id="videoTitle"
+                type="text"
+                required
+                placeholder="Masukkan judul video yang menarik..."
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+              />
+            </div>
+
+            <!-- Input Deskripsi -->
+            <div>
+              <label for="videoDesc" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Deskripsi Video</label>
+              <textarea
+                id="videoDesc"
+                rows="3"
+                required
+                placeholder="Tuliskan ringkasan atau keterangan isi video..."
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+              ></textarea>
+            </div>
+
+            <!-- Akses Video -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="videoTier" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kategori Akses</label>
+                <select
+                  id="videoTier"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                >
+                  <option value="Gratis">Gratis</option>
+                  <option value="VIP">VIP (Berbayar)</option>
+                </select>
+              </div>
+              <div id="vipPriceWrap" class="hidden">
+                <label for="videoPrice" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Harga VIP (Rp)</label>
+                <input
+                  id="videoPrice"
+                  type="number"
+                  min="1000"
+                  step="1000"
+                  value="25000"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button
+                type="submit"
+                class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm px-5 py-2.5 shadow-sm transition"
+              >
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span id="submitLabel">Upload Video</span>
+              </button>
+              <button id="cancelEdit" type="button" class="hidden ml-2 text-sm">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Uploaded Videos List -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Daftar Video Terbaru</h3>
+          <ul id="uploadedList" class="divide-y divide-slate-200/70 dark:divide-slate-800 text-sm"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION: SALDO & QR-CODE ===================== -->
+      <section id="tab-balance" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Balance Summary -->
+          <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between min-h-[200px]">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Saldo Tersedia</span>
+                <i data-lucide="wallet" class="w-5 h-5 text-indigo-200"></i>
+              </div>
+              <p id="balanceAmount" class="text-3xl font-bold mt-3">Rp 6.850.000</p>
+              <p class="text-xs text-indigo-100/90 mt-1">Akumulasi dari 148 video VIP terjual</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-xs">
+              <span class="text-indigo-100">Status Pembayaran</span>
+              <span id="qrStatusBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 font-semibold">QR Belum Diunggah</span>
+            </div>
+          </div>
+
+          <!-- Upload QR-Code Card -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Upload Gambar QR-Code</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Unggah gambar QRIS atau QR-Code pembayaran untuk ditampilkan kepada pembeli video VIP.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <!-- Preview Box -->
+              <div class="aspect-square max-w-[220px] w-full mx-auto rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center overflow-hidden p-3">
+                <img id="qrPreviewImg" src="" alt="Preview QR-Code" class="hidden w-full h-full object-contain rounded-lg" />
+                <div id="qrPlaceholder" class="text-center text-slate-400">
+                  <i data-lucide="qr-code" class="w-12 h-12 mx-auto mb-2 opacity-70"></i>
+                  <p class="text-xs">Belum ada QR-Code</p>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="space-y-3">
+                <div>
+                  <label for="qrLabel" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Merchant / E-Wallet</label>
+                  <input
+                    id="qrLabel"
+                    type="text"
+                    placeholder="contoh: QRIS Toko Andi"
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  />
+                </div>
+
+                <label
+                  for="qrFileInput"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 cursor-pointer transition"
+                >
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                  <span>Pilih Gambar QR-Code</span>
+                  <input id="qrFileInput" type="file" accept="image/*" class="hidden" />
+                </label>
+
+                <button
+                  id="removeQrBtn"
+                  type="button"
+                  class="hidden w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold px-4 py-2 transition"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Hapus QR-Code</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-300 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 text-sm font-medium shadow-lg"></div>
+
+  <script src="../js/store.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/comments.js"></script>
+  <script>
+    if (!Store.get('admin', null)) location.replace('../dasboard_login_admin/admin.html');
+    lucide.createIcons();
+    const adminName = Store.get('admin', null) || 'Admin';
+    const nameEl = document.getElementById('profileName');
+    nameEl.textContent = adminName;
+    nameEl.previousElementSibling.textContent = adminName.slice(0, 2).toUpperCase();
+
+    const htmlEl = document.documentElement;
+    const orders = Store.get('orders', []);
+    const revenue = orders.reduce((n, o) => n + o.price, 0);
+    let chartInstance = null;
+    const uploadedVideos = [
+      { title: 'Masterclass Editing Video Sinematik', desc: 'Panduan lengkap color grading & transisi.', tier: 'VIP', price: 25000 },
+      { title: 'Dasar Desain UI Modern', desc: 'Langkah cepat membuat tampilan bersih.', tier: 'Gratis', price: 0 },
+    ];
+
+    const formatRp = (n) => 'Rp ' + n.toLocaleString('id-ID');
+    uploadedVideos.length = 0;
+    uploadedVideos.push(...Store.get('videos', []));
+    document.getElementById('statVipSold').textContent = orders.length;
+    document.getElementById('statRevenue').textContent = formatRp(revenue);
+    document.getElementById('balanceAmount').textContent = formatRp(revenue);
+    document.getElementById('balanceAmount').nextElementSibling.textContent = 'Dari ' + orders.length + ' transaksi tervalidasi';
+    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+
+    // Toast
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // Theme
+    function applyTheme(dark) {
+      htmlEl.classList.toggle('dark', dark);
+      document.getElementById('themeMoon').classList.toggle('hidden', dark);
+      document.getElementById('themeSun').classList.toggle('hidden', !dark);
+      document.getElementById('themeText').textContent = dark ? 'Mode Terang' : 'Mode Gelap';
+      try { localStorage.setItem('admin_home_theme', dark ? 'dark' : 'light'); } catch (e) {}
+      renderChart();
+    }
+    try { if (localStorage.getItem('admin_home_theme') === 'dark') applyTheme(true); } catch (e) {}
+    document.getElementById('themeToggle').addEventListener('click', () => applyTheme(!htmlEl.classList.contains('dark')));
+
+    // Sidebar Mobile Drawer
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const closeSidebar = () => {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    };
+    document.getElementById('openSidebarBtn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    backdrop.addEventListener('click', closeSidebar);
+
+    // Navigation
+    const pageTitles = {
+      stats: 'Info Statistik',
+      upload: 'Upload Video',
+      balance: 'Saldo & QR-Code',
+    };
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.nav;
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const active = b.dataset.nav === target;
+          b.className = active
+            ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 transition'
+            : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        });
+        ['stats', 'upload', 'balance'].forEach((id) => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== target);
+        });
+        document.getElementById('pageTitle').textContent = pageTitles[target];
+        closeSidebar();
+      });
+    });
+
+    // Revenue Chart
+    function renderChart() {
+      const ctx = document.getElementById('revenueChart').getContext('2d');
+      const isDark = htmlEl.classList.contains('dark');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: days.map((d) => d.toLocaleDateString('id-ID', { weekday: 'short' })),
+          datasets: [{
+            label: 'Pendapatan (Rp)',
+            data: days.map((d) => orders.filter((o) => new Date(o.date).toDateString() === d.toDateString()).reduce((n, o) => n + o.price, 0)),
+            backgroundColor: '#10b981',
+            borderRadius: 8,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: isDark ? '#94a3b8' : '#64748b' },
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.12)' },
+              ticks: {
+                color: isDark ? '#94a3b8' : '#64748b',
+                callback: (v) => 'Rp ' + (v / 1000) + 'k',
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // Upload Video List
+    let editingId = null;
+    const btn = (act, id, label, color) => `<button type="button" data-act="${act}" data-id="${id}" class="text-xs font-semibold ${color}">${label}</button>`;
+    function renderUploadedList() {
+      document.getElementById('statVideos').textContent = uploadedVideos.length;
+      document.getElementById('uploadedList').innerHTML = uploadedVideos.map((v) => `
+        <li class="py-3"><p class="font-semibold truncate">${esc(v.title)}</p>
+        <p class="text-xs text-slate-500">${esc(v.desc)} • ${v.vip ? 'VIP ' + formatRp(v.price) : 'Gratis'} • ${esc(v.key)}</p>
+        <div class="flex gap-4 mt-1">${btn('comment', v.id, 'Komentar (' + Comments.count(v.id) + ')', 'text-indigo-600')}${btn('edit', v.id, 'Edit', 'text-amber-600')}${btn('delete', v.id, 'Hapus', 'text-rose-600')}</div></li>`).join('');
+    }
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById('uploadForm').reset();
+      document.getElementById('vipPriceWrap').classList.add('hidden');
+      document.getElementById('cancelEdit').classList.add('hidden');
+      document.getElementById('submitLabel').textContent = 'Upload Video';
+    }
+    document.getElementById('cancelEdit').onclick = resetForm;
+
+    document.getElementById('uploadedList').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const id = Number(b.dataset.id);
+            const i = uploadedVideos.findIndex((v) => v.id === id);
+      const v = uploadedVideos[i];
+      if (!v) return;
+      if (b.dataset.act === 'comment') return Comments.open(id, v.title, renderUploadedList);
+      if (b.dataset.act === 'delete') {
+        if (!confirm('Hapus video "' + v.title + '" beserta komentarnya?')) return;
+        const { error } = await sb.from('videos').delete().eq('id', id);
+        if (error) return alert(error.message);
+        if (editingId === id) resetForm();
+        await loadAdmin();
+        return showToast('Video dihapus.');
+      }
+      resetForm();
+      editingId = id;
+      document.getElementById('videoTitle').value = v.title;
+      document.getElementById('videoDesc').value = v.desc;
+      document.getElementById('videoTier').value = v.tier;
+      videoFile.value = v.key;
+      document.getElementById('videoPrice').value = v.price || 25000;
+      document.getElementById('vipPriceWrap').classList.toggle('hidden', !v.vip);
+      document.getElementById('submitLabel').textContent = 'Simpan Perubahan';
+      document.getElementById('cancelEdit').classList.remove('hidden');
+      document.getElementById('uploadForm').scrollIntoView({ behavior: 'smooth' });
+    });
+    
+
+    // File name label
+    const videoFile = document.getElementById('videoFile');
+
+    // VIP price toggle
+    const videoTier = document.getElementById('videoTier');
+    const vipPriceWrap = document.getElementById('vipPriceWrap');
+    videoTier.addEventListener('change', () => {
+      vipPriceWrap.classList.toggle('hidden', videoTier.value !== 'VIP');
+    });
+
+    // Submit Upload / Edit
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('videoTitle').value.trim();
+      const desc = document.getElementById('videoDesc').value.trim();
+      const tier = videoTier.value;
+      const price = tier === 'VIP' ? Number(document.getElementById('videoPrice').value || 25000) : 0;
+      const file_key = videoFile.value.trim();
+      if (!title || !desc || !file_key) return showToast('Lengkapi semua isian.');
+      const row = { title, description: desc, is_vip: tier === 'VIP', price, file_key };
+      const { error } = editingId ? await sb.from('videos').update(row).eq('id', editingId) : await sb.from('videos').insert(row);
+      if (error) return alert(error.message);
+      resetForm();
+      await loadAdmin();
+      showToast('Video disimpan.');
+    });
+
+    // QR-Code Upload Preview
+    const qrFileInput = document.getElementById('qrFileInput');
+    const qrPreviewImg = document.getElementById('qrPreviewImg');
+    const qrPlaceholder = document.getElementById('qrPlaceholder');
+    const removeQrBtn = document.getElementById('removeQrBtn');
+    const qrStatusBadge = document.getElementById('qrStatusBadge');
+
+    qrFileInput.addEventListener('change', () => {
+      const file = qrFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        qrPreviewImg.src = ev.target.result;
+        qrPreviewImg.classList.remove('hidden');
+        qrPlaceholder.classList.add('hidden');
+        removeQrBtn.classList.remove('hidden');
+        if (ev.target.result.length > 700000) return showToast('Gambar maksimal sekitar 500 KB.');
+        saveSettings({ qr_image: ev.target.result });
+        qrStatusBadge.textContent = 'QR Aktif';
+        showToast('Gambar QR-Code berhasil diunggah!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeQrBtn.addEventListener('click', () => {
+      saveSettings({ qr_image: '' });
+      qrFileInput.value = '';
+      qrPreviewImg.src = '';
+      qrPreviewImg.classList.add('hidden');
+      qrPlaceholder.classList.remove('hidden');
+      removeQrBtn.classList.add('hidden');
+      qrStatusBadge.textContent = 'QR Belum Diunggah';
+      showToast('Gambar QR-Code dihapus.');
+    });
+
+    const nameInput = document.getElementById('qrLabel');
+    nameInput.previousElementSibling.textContent = 'Nama penerima (persis seperti di bukti DANA)';
+    nameInput.value = Store.get('name', '');
+    nameInput.addEventListener('change', () => saveSettings({ dana_name: nameInput.value.trim() }));
+    if (Store.get('qr', null)) {
+      qrPreviewImg.src = Store.get('qr');
+      qrPreviewImg.classList.remove('hidden'); removeQrBtn.classList.remove('hidden');
+      qrPlaceholder.classList.add('hidden'); qrStatusBadge.textContent = 'QR Aktif';
+    }
+    renderChart();
+    renderUploadedList();
+  </script>
+  <script src="../js/admin-db.js"></script>
+</body>
+</html>
