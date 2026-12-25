@@ -1,18 +1,69 @@
-let account, settings = {}, myOrders = [];
+let account, settings = {}, balance = 0;
+document.getElementById('themeToggle').insertAdjacentHTML('beforebegin', `<button id="topupBtn" type="button" class="cz-pill">${COIN(18)} <span id="bal">0</span> + Top Up</button>`);
+document.body.insertAdjacentHTML('beforeend', `<dialog id="topup" class="cz">
+  <div style="text-align:center">${COIN(72)}<h3 style="font-size:20px;font-weight:800">Top Up Curse</h3><p>1 curse = <b id="unit"></b></p></div>
+  <div class="cz-pack">${[10, 25, 50, 100].map((n) => `<button type="button" data-n="${n}">${COIN(22)} <b>${n}</b></button>`).join('')}</div>
+  <input id="coins" type="number" min="1" max="100000" placeholder="Atau isi jumlah sendiri">
+  <p>Total bayar: <b id="total">Rp 0</b></p>
+  <img id="payQr" alt="QR DANA" style="width:190px;margin:8px auto;background:#fff;padding:8px;border-radius:12px">
+  <p style="text-align:center">Penerima: <b id="payName"></b></p>
+  <p>Unggah bukti transfer:</p><input id="proof" type="file" accept="image/*">
+  <div id="topMsg" style="margin:8px 0"></div>
+  <button id="sendTop" type="button" class="gold">Konfirmasi Top Up</button><button id="closeTop" type="button">Tutup</button></dialog>`);
+const $ = (id) => document.getElementById(id);
+const total = () => ($('total').textContent = rupiah((+$('coins').value || 0) * settings.coin_price));
+$('topupBtn').onclick = async () => {
+  await refresh();
+  $('unit').textContent = rupiah(settings.coin_price);
+  $('payQr').src = settings.qr_image || '../assets/image/qr-code.png';
+  $('payName').textContent = settings.dana_name || '-';
+  $('topMsg').textContent = ''; total();
+  $('topup').showModal();
+};
+$('closeTop').onclick = () => $('topup').close();
+$('coins').oninput = total;
+$('topup').querySelector('.cz-pack').onclick = (e) => {
+  const b = e.target.closest('[data-n]');
+  if (!b) return;
+  document.querySelectorAll('.cz-pack button').forEach((x) => x.classList.toggle('on', x === b));
+  $('coins').value = b.dataset.n; total();
+};
+$('sendTop').onclick = async () => {
+  const coins = Number($('coins').value), file = $('proof').files[0], out = $('topMsg');
+  if (!Number.isInteger(coins) || coins < 1 || !file) return (out.textContent = 'Isi jumlah curse dan unggah bukti.');
+  $('sendTop').disabled = true;
+  out.textContent = 'Memindai bukti...';
+  try {
+    const { data } = await Tesseract.recognize(file, 'eng');
+    const r = checkProof(data.text, coins * settings.coin_price, settings.dana_name);
+    out.innerHTML = r.checks.map((c) => `<p>${c[1] ? '✅' : '❌'} ${c[0]}</p>`).join('');
+    if (r.valid) {
+      const { error } = await sb.from('topups').insert({ coins, rupiah: coins * settings.coin_price, trx_id: r.trxId });
+      out.insertAdjacentHTML('beforeend', `<p><b>${!error ? 'Terkirim. Saldo masuk setelah admin menyetujui.' : error.code === '23505' ? 'Bukti ini sudah pernah dipakai.' : esc(error.message)}</b></p>`);
+      if (!error) $('proof').value = '';
+    }
+  } catch (err) { out.textContent = 'Gagal: ' + err.message; }
+  $('sendTop').disabled = false;
+};
+async function refresh() {
+  const [s, b] = await Promise.all([sb.from('settings').select('*').single(), sb.rpc('my_balance')]);
+  if (b.error) return alert('Jalankan dulu supabase/update-curse.sql');
+  settings = s.data || {}; balance = b.data || 0;
+  $('bal').textContent = balance.toLocaleString('id-ID');
+}
 async function loadData() {
   account = await me();
   if (!account) return location.replace('../dasboard_login_user/login.html');
-  const [v, o, s] = await Promise.all([
+  await refresh();
+  const [v, o] = await Promise.all([
     sb.from('videos').select('*').order('id', { ascending: false }),
-    sb.from('orders').select('video_id, status').eq('user_id', account.id),
-    sb.from('settings').select('*').single(),
+    sb.from('orders').select('video_id').eq('user_id', account.id).eq('status', 'approved'),
   ]);
   if (v.error) return alert('Gagal memuat video: ' + v.error.message);
-  myOrders = o.data || []; settings = s.data || {};
   videos.length = 0;
   videos.push(...v.data.map((x) => ({
     id: x.id, title: esc(x.title), desc: x.description, vip: x.is_vip, price: x.price, creator: 'Admin', duration: 'Video',
-    unlocked: !x.is_vip || myOrders.some((r) => r.video_id === x.id && r.status === 'approved'),
+    unlocked: !x.is_vip || (o.data || []).some((r) => r.video_id === x.id),
     likes: 0, dislikes: 0, reaction: null, gradient: 'from-indigo-600 to-violet-600',
   })));
   await Comments.loadCounts();
@@ -23,17 +74,5 @@ async function videoUrl(v, download) {
   const d = await r.json();
   if (!r.ok) alert(d.error);
   return d.url || '';
-}
-async function submitOrder(v, file, out) {
-  if (myOrders.some((r) => r.video_id === v.id && r.status === 'pending')) return (out.textContent = 'Pesanan video ini masih menunggu verifikasi admin.');
-  out.textContent = 'Memindai bukti, mohon tunggu...';
-  const { data } = await Tesseract.recognize(file, 'eng');
-  const r = checkProof(data.text, v.price, settings.dana_name);
-  out.innerHTML = r.checks.map((c) => `<p>${c[1] ? '✅' : '❌'} ${c[0]}</p>`).join('');
-  if (!r.valid) return;
-  const { error } = await sb.from('orders').insert({ video_id: v.id, price: v.price, trx_id: r.trxId });
-  if (error) return out.insertAdjacentHTML('beforeend', `<p>${error.code === '23505' ? 'Bukti ini sudah pernah dipakai.' : esc(error.message)}</p>`);
-  myOrders.push({ video_id: v.id, status: 'pending' });
-  out.insertAdjacentHTML('beforeend', '<p><b>Terkirim. Video terbuka setelah admin menyetujui (muat ulang halaman).</b></p>');
 }
 loadData();

@@ -229,13 +229,13 @@
                 </select>
               </div>
               <div id="vipPriceWrap" class="hidden">
-                <label for="videoPrice" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Harga VIP (Rp)</label>
+                <label for="videoPrice" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Harga VIP (Curse)</label>
                 <input
                   id="videoPrice"
                   type="number"
                   min="1000"
                   step="1000"
-                  value="25000"
+                  value="25"
                   class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm"
                 />
               </div>
@@ -342,6 +342,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
   <script src="../js/config.js"></script>
   <script src="../js/comments.js"></script>
+  <script src="../js/curse.js"></script>
   <script>
     if (!Store.get('admin', null)) location.replace('../dasboard_login_admin/admin.html');
     lucide.createIcons();
@@ -476,7 +477,7 @@
       document.getElementById('statVideos').textContent = uploadedVideos.length;
       document.getElementById('uploadedList').innerHTML = uploadedVideos.map((v) => `
         <li class="py-3"><p class="font-semibold truncate">${esc(v.title)}</p>
-        <p class="text-xs text-slate-500">${esc(v.desc)} • ${v.vip ? 'VIP ' + formatRp(v.price) : 'Gratis'} • ${esc(v.key)}</p>
+        <p class="text-xs text-slate-500">${esc(v.desc)} • ${v.vip ? 'VIP ' + curse(v.price) : 'Gratis'} • ${esc(v.key)}</p>
         <div class="flex gap-4 mt-1">${btn('comment', v.id, 'Komentar (' + Comments.count(v.id) + ')', 'text-indigo-600')}${btn('edit', v.id, 'Edit', 'text-amber-600')}${btn('delete', v.id, 'Hapus', 'text-rose-600')}</div></li>`).join('');
     }
 
@@ -511,7 +512,7 @@
       document.getElementById('videoDesc').value = v.desc;
       document.getElementById('videoTier').value = v.tier;
       videoFile.value = v.key;
-      document.getElementById('videoPrice').value = v.price || 25000;
+      document.getElementById('videoPrice').value = v.price || 25;
       document.getElementById('vipPriceWrap').classList.toggle('hidden', !v.vip);
       document.getElementById('submitLabel').textContent = 'Simpan Perubahan';
       document.getElementById('cancelEdit').classList.remove('hidden');
@@ -535,7 +536,7 @@
       const title = document.getElementById('videoTitle').value.trim();
       const desc = document.getElementById('videoDesc').value.trim();
       const tier = videoTier.value;
-      const price = tier === 'VIP' ? Number(document.getElementById('videoPrice').value || 25000) : 0;
+      const price = tier === 'VIP' ? Number(document.getElementById('videoPrice').value || 25) : 0;
       const file_key = videoFile.value.trim();
       if (!title || !desc || !file_key) return showToast('Lengkapi semua isian.');
       const row = { title, description: desc, is_vip: tier === 'VIP', price, file_key };

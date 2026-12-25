@@ -140,10 +140,6 @@
       </div>
       <p class="text-sm text-slate-600 dark:text-slate-300 mb-1" id="buyTitle"></p>
       <p class="text-lg font-bold text-amber-600 dark:text-amber-400 mb-5" id="buyPrice"></p>
-      <img id="payQr" alt="QR DANA" class="w-52 h-52 mx-auto object-contain bg-white rounded-xl p-2 border" />
-      <p class="text-xs text-center mt-1">Penerima: <b id="payName"></b></p>
-      <p class="text-xs my-3">1. Scan QR dan bayar sesuai harga. 2. Unggah screenshot bukti. 3. Klik Konfirmasi.</p>
-      <input id="proofInput" type="file" accept="image/*" class="w-full text-xs mb-2" />
       <div id="payResult" class="text-xs my-3"></div>
       <div class="flex justify-end gap-2">
         <button id="cancelBuyBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -182,6 +178,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
   <script src="../js/config.js"></script>
   <script src="../js/comments.js"></script>
+  <script src="../js/curse.js"></script>
   <script>
     const user = Store.get('user', null);
     if (!user) location.replace('../dasboard_login_user/login.html');
@@ -362,7 +359,7 @@
         const bottomAction = isLocked
           ? `<button data-buy-id="${v.id}" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-semibold text-sm py-2.5 px-4 shadow-sm transition">
                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-               <span>Beli ${formatRp(v.price)}</span>
+               <span>Beli ${curse(v.price)}</span>
              </button>`
           : `<div class="flex items-center gap-2">
                <button data-like-id="${v.id}" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
@@ -483,10 +480,7 @@
         if (!v) return;
         pendingBuyId = v.id;
         document.getElementById('buyTitle').textContent = v.title;
-        document.getElementById('buyPrice').textContent = formatRp(v.price);
-        document.getElementById('payQr').src = settings.qr_image || '../assets/image/qr-code.png';
-        document.getElementById('payName').textContent = settings.dana_name || '(admin belum mengisi nama penerima)';
-        document.getElementById('proofInput').value = '';
+        document.getElementById('buyPrice').textContent = curse(v.price);
         document.getElementById('payResult').innerHTML = '';
         document.getElementById('buyModal').classList.remove('hidden');
         return;
@@ -532,12 +526,17 @@
     const confirmBtn = document.getElementById('confirmBuyBtn');
     confirmBtn.addEventListener('click', async () => {
       const v = videos.find((x) => x.id === pendingBuyId);
-      const file = document.getElementById('proofInput').files[0];
-      const out = document.getElementById('payResult');
       if (!v) return;
-      if (!file) { out.textContent = 'Unggah bukti transaksi dulu.'; return; }
       confirmBtn.disabled = true;
-      try { await submitOrder(v, file, out); } catch (err) { out.textContent = 'Gagal: ' + err.message; }
+      const { error } = await sb.rpc('buy_video', { vid: v.id });
+      if (error) document.getElementById('payResult').textContent = error.message;
+      else {
+        v.unlocked = true;
+        await refresh();
+        renderVideos();
+        closeBuy();
+        showToast('Video berhasil dibeli!');
+      }
       confirmBtn.disabled = false;
     });
 

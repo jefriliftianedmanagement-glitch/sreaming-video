@@ -4,3 +4,12 @@
   directory = "netlify/functions"
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,SUPABASE_KEY,B2_BUCKET,B2_ENDPOINT"
+
+[[redirects]]
+  from = "/log-in-user"
+  to = "/dasboard_login_user/login.html"
+  status = 302
+[[redirects]]
+  from = "/log-in-admin"
+  to = "/dasboard_login_admin/admin.html"
+  status = 302
