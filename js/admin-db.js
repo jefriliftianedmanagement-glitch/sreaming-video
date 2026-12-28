@@ -24,15 +24,15 @@ async function loadAdmin() {
   document.querySelectorAll('.wait').forEach((e) => { e.textContent = wait.length; });
   document.getElementById('coinPrice').value = s.data.coin_price;
   document.getElementById('pending').innerHTML = wait.map((r) => `
-    <p style="border-top:1px solid #7c3aed;padding:8px 0"><b>${esc(r.profiles?.nickname || '')}</b> • ${COIN()} ${r.coins} • ${rupiah(r.rupiah)}<br>ID: ${esc(r.trx_id)}<br>
+    <p style="border-top:1px solid #b7791f;padding:8px 0"><b>${esc(r.profiles?.nickname || '')}</b> • ${COIN()} ${r.coins} • ${rupiah(r.rupiah)}<br>ID: ${esc(r.trx_id)}<br>
     <button type="button" class="gold" data-o="${r.id}" data-s="approved">Setujui</button><button type="button" data-o="${r.id}" data-s="rejected">Tolak</button></p>`).join('') || '<p>Tidak ada.</p>';
   return s.data;
 }
-const openBtn = `<button type="button" data-coin class="cz-pill">${COIN(20)} Top Up Curse (<span class="wait">0</span>)</button>`;
+const openBtn = `<button type="button" data-coin class="cz-pill">${COIN(20)} Top Up Gold (<span class="wait">0</span>)</button>`;
 document.querySelector('nav')?.insertAdjacentHTML('beforeend', openBtn);
 document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;right:12px;bottom:12px;z-index:40">${openBtn}</div>
-<dialog id="coinDlg" class="cz"><div style="text-align:center">${COIN(88)}<h3 style="font-size:20px;font-weight:800">Top Up Curse</h3></div>
-<p>Harga 1 curse (Rupiah)</p><input id="coinPrice" type="number" min="1"><button id="savePrice" type="button" class="gold">Simpan Harga</button>
+<dialog id="coinDlg" class="cz"><div style="text-align:center">${COIN(88)}<h3 style="font-size:20px;font-weight:800">Top Up Gold</h3></div>
+<p>Harga 1 gold (Rupiah)</p><input id="coinPrice" type="number" min="1"><button id="savePrice" type="button" class="gold">Simpan Harga</button>
 <p style="margin-top:12px"><b>Menunggu persetujuan</b> (cek mutasi DANA dulu)</p><div id="pending"></div>
 <button type="button" id="closeCoin">Tutup</button></dialog>`);
 const dlg = document.getElementById('coinDlg');

@@ -229,7 +229,7 @@
                 </select>
               </div>
               <div id="vipPriceWrap" class="hidden">
-                <label for="videoPrice" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Harga VIP (Curse)</label>
+                <label for="videoPrice" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Harga VIP (Gold)</label>
                 <input
                   id="videoPrice"
                   type="number"
@@ -537,9 +537,18 @@
       const desc = document.getElementById('videoDesc').value.trim();
       const tier = videoTier.value;
       const price = tier === 'VIP' ? Number(document.getElementById('videoPrice').value || 25) : 0;
-      const file_key = videoFile.value.trim();
+      let file_key = videoFile.value.trim();
+      const mp4 = document.getElementById('mp4File').files[0];
+      if (title && desc && mp4) {
+        const btnSave = e.target.querySelector('[type=submit]');
+        btnSave.disabled = true;
+        try { file_key = videoFile.value = await uploadVideo(mp4); document.getElementById('mp4File').value = ''; }
+        catch (err) { return alert(err.message); }
+        finally { btnSave.disabled = false; }
+      }
       if (!title || !desc || !file_key) return showToast('Lengkapi semua isian.');
       const row = { title, description: desc, is_vip: tier === 'VIP', price, file_key };
+      if (thumbData) row.thumbnail = thumbData;
       const { error } = editingId ? await sb.from('videos').update(row).eq('id', editingId) : await sb.from('videos').insert(row);
       if (error) return alert(error.message);
       resetForm();
@@ -594,6 +603,7 @@
     renderChart();
     renderUploadedList();
   </script>
+  <script src="../js/upload.js"></script>
   <script src="../js/admin-db.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 let account, settings = {}, balance = 0;
 document.getElementById('themeToggle').insertAdjacentHTML('beforebegin', `<button id="topupBtn" type="button" class="cz-pill">${COIN(18)} <span id="bal">0</span> + Top Up</button>`);
 document.body.insertAdjacentHTML('beforeend', `<dialog id="topup" class="cz">
-  <div style="text-align:center">${COIN(72)}<h3 style="font-size:20px;font-weight:800">Top Up Curse</h3><p>1 curse = <b id="unit"></b></p></div>
+  <div style="text-align:center">${COIN(72)}<h3 style="font-size:20px;font-weight:800">Top Up Gold</h3><p>1 gold = <b id="unit"></b></p></div>
   <div class="cz-pack">${[10, 25, 50, 100].map((n) => `<button type="button" data-n="${n}">${COIN(22)} <b>${n}</b></button>`).join('')}</div>
   <input id="coins" type="number" min="1" max="100000" placeholder="Atau isi jumlah sendiri">
   <p>Total bayar: <b id="total">Rp 0</b></p>
@@ -30,7 +30,7 @@ $('topup').querySelector('.cz-pack').onclick = (e) => {
 };
 $('sendTop').onclick = async () => {
   const coins = Number($('coins').value), file = $('proof').files[0], out = $('topMsg');
-  if (!Number.isInteger(coins) || coins < 1 || !file) return (out.textContent = 'Isi jumlah curse dan unggah bukti.');
+  if (!Number.isInteger(coins) || coins < 1 || !file) return (out.textContent = 'Isi jumlah gold dan unggah bukti.');
   $('sendTop').disabled = true;
   out.textContent = 'Memindai bukti...';
   try {
@@ -62,7 +62,7 @@ async function loadData() {
   if (v.error) return alert('Gagal memuat video: ' + v.error.message);
   videos.length = 0;
   videos.push(...v.data.map((x) => ({
-    id: x.id, title: esc(x.title), desc: x.description, vip: x.is_vip, price: x.price, creator: 'Admin', duration: 'Video',
+    id: x.id, title: esc(x.title), thumb: x.thumbnail, desc: x.description, vip: x.is_vip, price: x.price, creator: 'Admin', duration: 'Video',
     unlocked: !x.is_vip || (o.data || []).some((r) => r.video_id === x.id),
     likes: 0, dislikes: 0, reaction: null, gradient: 'from-indigo-600 to-violet-600',
   })));

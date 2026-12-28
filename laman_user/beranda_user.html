@@ -390,6 +390,7 @@
             <div class="rounded-2xl bg-white dark:bg-slate-900 border ${cardBorder} overflow-hidden shadow-sm flex flex-col h-full">
               <!-- Thumbnail -->
               <div class="relative aspect-video bg-gradient-to-br ${v.gradient} overflow-hidden">
+                ${v.thumb ? `<img src="${esc(v.thumb)}" alt="" class="absolute inset-0 w-full h-full object-cover">` : ''}
                 ${v.vip
                   ? `<span class="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold uppercase tracking-wide shadow">
                        <i data-lucide="crown" class="w-3 h-3"></i>
@@ -493,6 +494,7 @@
         document.getElementById('playerTitle').textContent = v.title;
         document.getElementById('playerCreator').textContent = v.creator;
         document.getElementById('playerDuration').textContent = v.duration;
+        document.getElementById('playerVideo').poster = v.thumb || '';
         document.getElementById('playerVideo').src = await videoUrl(v);
         document.getElementById('playerModal').classList.remove('hidden');
       }
