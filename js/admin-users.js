@@ -1,12 +1,4 @@
 // Daftar user + Global Inbox / pesan pribadi
-const menu = `<button type="button" data-open="users" class="cz-pill">👥 Daftar User</button> <button type="button" data-open="mail" class="cz-pill">📢 Global Inbox</button>`;
-document.querySelector('nav')?.insertAdjacentHTML('beforeend', menu);
-document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;right:12px;bottom:60px;z-index:40;display:flex;flex-direction:column;gap:6px;align-items:flex-end">${menu}</div>
-<dialog id="users" class="cz" style="width:min(96vw,560px)"><h3 style="font-size:18px;font-weight:800">Daftar User</h3><p id="uStat"></p>
-<input id="uFind" placeholder="Cari nama atau email"><div id="uList"></div><button type="button" class="gold" data-close>Tutup</button></dialog>
-<dialog id="mail" class="cz"><h3 id="mTo" style="font-size:18px;font-weight:800"></h3><input id="mTitle" maxlength="100" placeholder="Judul">
-<textarea id="mBody" maxlength="2000" rows="4" placeholder="Isi pesan" style="width:100%;color:#111;border-radius:10px;padding:9px"></textarea>
-<button type="button" id="mSend" class="gold">Kirim</button><button type="button" data-close>Tutup</button><div id="mHist"></div></dialog>`);
 const el = (id) => document.getElementById(id);
 let people = [], target = null;
 const run = async (promise) => { const r = await promise; if (r.error) alert(r.error.message); return !r.error; };
@@ -19,35 +11,35 @@ function drawUsers() {
     <b>${u.online ? '🟢' : '⚪'} ${esc(u.nickname)}</b> ${u.active ? '' : '(nonaktif)'}<br><small>${esc(u.email)} • ${COIN()} ${u.balance}<br>
     Terakhir aktif: ${u.last_seen ? new Date(u.last_seen).toLocaleString('id-ID') : 'belum tercatat'}</small><br>
     ${[['gold', 'Isi Gold'], ['msg', 'Pesan'], ['toggle', u.active ? 'Nonaktifkan' : 'Aktifkan'], ['del', 'Hapus']]
-      .map(([a, label]) => `<button type="button" data-a="${a}" data-id="${u.id}" style="margin-right:14px;text-decoration:underline">${label}</button>`).join('')}</div>`).join('') || '<p>Tidak ada user.</p>';
+      .map(([a, label]) => `<button type="button" data-a="${a}" data-id="${u.id}" class="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-2 mr-2 mt-2">${label}</button>`).join('')}</div>`).join('') || '<p>Tidak ada user.</p>';
 }
 async function loadUsers() {
   const { data, error } = await sb.rpc('admin_users');
   if (error) return (el('uList').textContent = 'Gagal: ' + error.message);
   people = data; drawUsers();
+  el('statUsers').textContent = people.length.toLocaleString('id-ID');
+  el('statOnline').textContent = people.filter((u) => u.online).length;
 }
 async function openMail(user) {
+  if (target?.id !== user?.id) el('mTitle').value = el('mBody').value = '';
   target = user;
   el('mTo').textContent = user ? 'Pesan untuk ' + user.nickname : 'Global Inbox (semua user)';
-  if (!el('mail').open) el('mail').showModal();
   let query = sb.from('messages').select('*').order('id', { ascending: false }).limit(20);
   query = user ? query.eq('user_id', user.id) : query.is('user_id', null);
   const { data } = await query;
+  if (target !== user) return;
   el('mHist').innerHTML = (data || []).map((m) => `<p style="border-top:1px solid #b7791f;padding:8px 0;overflow-wrap:anywhere"><b>${esc(m.title)}</b><br>${esc(m.body)}<br>
     <button type="button" data-mdel="${m.id}" style="text-decoration:underline">Hapus pesan</button></p>`).join('');
 }
-document.addEventListener('click', (e) => {
-  const open = e.target.closest('[data-open]')?.dataset.open;
-  if (open === 'users') { el('users').showModal(); loadUsers(); }
-  if (open === 'mail') openMail(null);
-  if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
-});
+const goTo = (tab) => document.querySelector(`[data-nav="${tab}"]`).click();
+document.querySelector('[data-nav="users"]').addEventListener('click', loadUsers);
+document.querySelector('[data-nav="inbox"]').addEventListener('click', () => openMail(null));
 el('uFind').oninput = drawUsers;
 el('uList').onclick = async (e) => {
   const { a, id } = e.target.dataset;
   const u = people.find((x) => x.id === id);
   if (!u) return;
-  if (a === 'msg') return openMail(u);
+  if (a === 'msg') { goTo('inbox'); return openMail(u); }
   if (a === 'gold') {
     const amount = Number(prompt(`Tambah gold untuk ${u.nickname} (angka minus untuk mengurangi):`));
     if (!Number.isInteger(amount) || !amount || !(await run(sb.rpc('admin_add_gold', { uid: id, amount })))) return;
@@ -70,4 +62,21 @@ el('mHist').onclick = async (e) => {
   const id = e.target.dataset.mdel;
   if (id && confirm('Hapus pesan ini?') && await run(sb.from('messages').delete().eq('id', id))) openMail(target);
 };
-setInterval(() => { if (el('users').open) loadUsers(); }, 15000);
+setInterval(() => { if (!el('tab-users').classList.contains('hidden') || !el('tab-stats').classList.contains('hidden')) loadUsers(); }, 15000);
+
+// nama admin di sidebar dan header
+(async () => {
+  const admin = await me();
+  if (!admin) return;
+  const show = (name) => {
+    el('sideName').textContent = el('profileName').textContent = name;
+    Store.set('admin', name);
+  };
+  show(admin.nickname);
+  el('renameAdmin').onclick = async () => {
+    const nickname = prompt('Nama admin baru (maks. 20 huruf):', el('sideName').textContent)?.trim();
+    if (nickname && await run(sb.from('profiles').update({ nickname: nickname.slice(0, 20) }).eq('id', admin.id))) show(nickname.slice(0, 20));
+  };
+})();
+
+loadUsers(); // isi kartu Jumlah User saat halaman dibuka

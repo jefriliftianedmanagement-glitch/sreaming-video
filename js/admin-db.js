@@ -24,20 +24,14 @@ async function loadAdmin() {
   document.querySelectorAll('.wait').forEach((e) => { e.textContent = wait.length; });
   document.getElementById('coinPrice').value = s.data.coin_price;
   document.getElementById('pending').innerHTML = wait.map((r) => `
-    <p style="border-top:1px solid #b7791f;padding:8px 0"><b>${esc(r.profiles?.nickname || '')}</b> • ${COIN()} ${r.coins} • ${rupiah(r.rupiah)}<br>ID: ${esc(r.trx_id)}<br>
-    <button type="button" class="gold" data-o="${r.id}" data-s="approved">Setujui</button><button type="button" data-o="${r.id}" data-s="rejected">Tolak</button></p>`).join('') || '<p>Tidak ada.</p>';
+    <p class="py-4 border-t border-slate-200 dark:border-slate-700 break-words"><b>${esc(r.profiles?.nickname || '')}</b> • ${COIN()} ${r.coins} • ${rupiah(r.rupiah)}<br>ID: ${esc(r.trx_id)}<br>
+    <button type="button" class="rounded-xl bg-emerald-600 text-white font-semibold px-5 py-2.5 mt-2 mr-3" data-o="${r.id}" data-s="approved">Setujui</button><button type="button" class="rounded-xl border border-rose-500 text-rose-500 font-semibold px-5 py-2.5 mt-2" data-o="${r.id}" data-s="rejected">Tolak</button></p>`).join('') || '<p>Tidak ada.</p>';
   return s.data;
 }
-const openBtn = `<button type="button" data-coin class="cz-pill">${COIN(20)} Top Up Gold (<span class="wait">0</span>)</button>`;
-document.querySelector('nav')?.insertAdjacentHTML('beforeend', openBtn);
-document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;right:12px;bottom:12px;z-index:40">${openBtn}</div>
-<dialog id="coinDlg" class="cz"><div style="text-align:center">${COIN(88)}<h3 style="font-size:20px;font-weight:800">Top Up Gold</h3></div>
-<p>Harga 1 gold (Rupiah)</p><input id="coinPrice" type="number" min="1"><button id="savePrice" type="button" class="gold">Simpan Harga</button>
-<p style="margin-top:12px"><b>Menunggu persetujuan</b> (cek mutasi DANA dulu)</p><div id="pending"></div>
-<button type="button" id="closeCoin">Tutup</button></dialog>`);
-const dlg = document.getElementById('coinDlg');
-document.querySelectorAll('[data-coin]').forEach((b) => { b.onclick = async () => { await loadAdmin(); dlg.showModal(); }; });
-document.getElementById('closeCoin').onclick = () => dlg.close();
+document.querySelector('[data-nav="topup"]').addEventListener('click', () => loadAdmin());
+setInterval(() => {
+  if (!document.getElementById('tab-topup').classList.contains('hidden') && document.activeElement.id !== 'coinPrice') loadAdmin();
+}, 30000);
 document.getElementById('savePrice').onclick = async () => {
   const coin_price = Number(document.getElementById('coinPrice').value);
   if (!Number.isInteger(coin_price) || coin_price < 1) return alert('Harga harus angka bulat lebih dari 0.');

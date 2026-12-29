@@ -2,8 +2,8 @@
 (async () => {
   const user = await me();
   if (!user) return;
-  document.getElementById('themeToggle').insertAdjacentHTML('beforebegin', '<button id="inboxBtn" type="button" class="cz-pill">✉️ <span id="unread">0</span></button>');
-  document.body.insertAdjacentHTML('beforeend', '<dialog id="inbox" class="cz"><h3 style="font-size:18px;font-weight:800">Kotak Surat</h3><div id="mails"></div><button type="button" id="closeInbox" class="gold">Tutup</button></dialog>');
+  document.getElementById('headerActions').insertAdjacentHTML('beforeend', '<button id="inboxBtn" type="button" class="flat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Notifikasi"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> <span id="unread">0</span></button>');
+  document.body.insertAdjacentHTML('beforeend', '<dialog id="inbox" class="cz"><h3 style="font-size:18px;font-weight:800">Notifikasi</h3><div id="mails"></div><button type="button" id="closeInbox" class="gold">Tutup</button></dialog>');
   const box = document.getElementById('inbox'), key = 'sv_read_' + user.id;
   let mails = [];
   async function load() {

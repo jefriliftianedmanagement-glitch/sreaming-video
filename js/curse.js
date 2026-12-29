@@ -9,5 +9,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cz-pack{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
 .cz-pack button{border:1px solid #b7791f;border-radius:14px;padding:10px;background:#ffffff10}
 .cz-pack button.on{border-color:#fbbf24;box-shadow:0 0 14px #f59e0b88}
+.flat{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;background:none;border:0;padding:6px 0;color:#d97706;font-size:14px;font-weight:800}
 .cz-pill{display:inline-flex;gap:5px;align-items:center;background:#3a2600;color:#fde68a;border:1px solid #f59e0b;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800}
 </style>`);

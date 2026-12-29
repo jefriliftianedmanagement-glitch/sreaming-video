@@ -7,7 +7,7 @@ const Comments = (() => {
     const name = c.profiles.nickname;
     const mine = me.role === 'admin' || c.user_id === me.id;
     return `<div class="c-item">
-      <div class="c-head"><b>${esc(name)}</b>${c.profiles.role === 'admin' ? '<span class="c-badge">Admin</span>' : ''}<small>${ago(new Date(c.created_at))}</small></div>
+      <div class="c-head"><img src="../assets/image/avatar-${c.profiles.avatar || 1}.svg" alt="" style="width:26px;height:26px;border-radius:50%"><b>${esc(name)}</b>${c.profiles.role === 'admin' ? '<span class="c-badge">Admin</span>' : ''}<small>${ago(new Date(c.created_at))}</small></div>
       <p>${esc(c.body)}</p>
       <button data-up="${c.id}">▲ Setuju ${c.comment_likes.length || ''}</button>
       <button data-reply="${c.parent_id || c.id}" data-name="${esc(name)}">Balas</button>
@@ -17,7 +17,7 @@ const Comments = (() => {
 
   async function render() {
     const { data, error } = await sb.from('comments')
-      .select('*, profiles!comments_user_id_fkey(nickname, role), comment_likes(user_id)')
+      .select('*, profiles!comments_user_id_fkey(nickname, role, avatar), comment_likes(user_id)')
       .eq('video_id', videoId).order('id');
     if (error) return alert('Gagal memuat komentar: ' + error.message);
     rows = data;
@@ -47,7 +47,6 @@ const Comments = (() => {
     document.body.insertAdjacentHTML('beforeend', `<dialog id="cDlg">
       <div style="display:flex;justify-content:space-between"><b>Diskusi (<span id="cCount"></span>)</b><button id="cClose">Tutup</button></div>
       <p id="cTitle"></p>
-      <label id="cNickWrap">Nickname Anda<input id="cNick" maxlength="20"></label>
       <div id="cList"></div>
       <button id="cReply" hidden></button>
       <textarea id="cText" rows="2" maxlength="300" placeholder="Tulis komentar..."></textarea>
@@ -55,13 +54,6 @@ const Comments = (() => {
     dlg = document.getElementById('cDlg');
     q('#cClose').onclick = () => dlg.close();
     q('#cReply').onclick = () => setReply(null);
-    q('#cNick').onchange = async (e) => {
-      const nickname = e.target.value.trim();
-      const { error } = await sb.from('profiles').update({ nickname }).eq('id', me.id);
-      if (error) { e.target.value = me.nickname; return alert('Nickname harus 1-20 huruf dan tidak boleh mengandung "admin".'); }
-      me.nickname = nickname;
-      render();
-    };
     q('#cSend').onclick = async () => {
       const body = q('#cText').value.trim();
       if (!body) return;
@@ -107,8 +99,6 @@ const Comments = (() => {
       if (!me) return alert('Silakan login ulang.');
       dlg.onclose = onClose;
       q('#cTitle').textContent = title;
-      q('#cNickWrap').hidden = me.role === 'admin';
-      q('#cNick').value = me.nickname;
       q('#cText').value = '';
       q('#cList').textContent = 'Memuat...';
       setReply(null);

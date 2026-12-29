@@ -1,5 +1,5 @@
 let account, settings = {}, balance = 0;
-document.getElementById('themeToggle').insertAdjacentHTML('beforebegin', `<button id="topupBtn" type="button" class="cz-pill">${COIN(18)} <span id="bal">0</span> + Top Up</button>`);
+document.getElementById('headerActions').insertAdjacentHTML('beforeend', `<button id="topupBtn" type="button" class="flat">${COIN(18)} <span id="bal">0</span> + Top Up</button>`);
 document.body.insertAdjacentHTML('beforeend', `<dialog id="topup" class="cz">
   <div style="text-align:center">${COIN(72)}<h3 style="font-size:20px;font-weight:800">Top Up Gold</h3><p>1 gold = <b id="unit"></b></p></div>
   <div class="cz-pack">${[10, 25, 50, 100].map((n) => `<button type="button" data-n="${n}">${COIN(22)} <b>${n}</b></button>`).join('')}</div>
