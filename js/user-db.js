@@ -66,7 +66,7 @@ async function loadData() {
   if (v.error) return alert('Gagal memuat video: ' + v.error.message);
   videos.length = 0;
   videos.push(...v.data.map((x) => ({
-    id: x.id, title: esc(x.title), thumb: x.thumbnail, desc: x.description, vip: x.is_vip, price: x.price, creator: 'Admin', duration: 'Video',
+    id: x.id, title: esc(x.title), thumb: x.thumbnail, download: x.allow_download, desc: x.description, vip: x.is_vip, price: x.price, creator: 'Admin', duration: 'Video',
     unlocked: !x.is_vip || (o.data || []).some((r) => r.video_id === x.id),
     likes: 0, dislikes: 0, reaction: null, gradient: 'from-indigo-600 to-violet-600',
   })));

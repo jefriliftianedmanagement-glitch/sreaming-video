@@ -5,6 +5,19 @@ videoFile.insertAdjacentHTML('beforebegin', `
   <img id="thumbPreview" alt="" hidden style="width:220px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:10px">
   <label class="block text-sm font-medium mb-1">File video MP4<input id="mp4File" type="file" accept="video/mp4" class="block w-full text-xs mt-1 mb-2"></label>
   <p id="upStatus" class="text-xs mb-2"></p>`);
+document.querySelector('#uploadForm [type=submit]').parentElement.insertAdjacentHTML('beforebegin', `
+  <label class="flex items-center justify-between rounded-xl border border-slate-300 dark:border-slate-700 p-3 text-sm font-medium cursor-pointer">
+    <span>Download video <b id="dlState" class="text-emerald-600">ON</b></span>
+    <input id="allowDownload" type="checkbox" role="switch" checked class="sr-only peer">
+    <span aria-hidden="true" class="relative w-14 h-8 shrink-0 rounded-full bg-slate-400 peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-6 after:h-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"></span></label>`);
+function setDownload(on) {
+  document.getElementById('allowDownload').checked = on;
+  const s = document.getElementById('dlState');
+  s.textContent = on ? 'ON' : 'OFF';
+  s.className = on ? 'text-emerald-600' : 'text-rose-500';
+}
+document.getElementById('allowDownload').onchange = (e) => setDownload(e.target.checked);
+document.getElementById('uploadForm').addEventListener('reset', () => setDownload(true));
 videoFile.placeholder = 'Terisi otomatis (atau ketik nama file yang sudah ada)';
 
 // gambar diperkecil ke 480x270 agar database tidak cepat penuh

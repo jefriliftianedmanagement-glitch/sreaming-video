@@ -9,7 +9,7 @@ async function loadAdmin() {
   ]);
   if (v.error || o.error) return alert((v.error || o.error).message);
   uploadedVideos.length = 0;
-  uploadedVideos.push(...v.data.map((x) => ({ id: x.id, title: x.title, desc: x.description, vip: x.is_vip, tier: x.is_vip ? 'VIP' : 'Gratis', price: x.price, key: x.file_key })));
+  uploadedVideos.push(...v.data.map((x) => ({ id: x.id, title: x.title, desc: x.description, vip: x.is_vip, tier: x.is_vip ? 'VIP' : 'Gratis', price: x.price, key: x.file_key, download: x.allow_download })));
   await Comments.loadCounts();
   renderUploadedList();
   const paid = o.data.filter((r) => r.status === 'approved');

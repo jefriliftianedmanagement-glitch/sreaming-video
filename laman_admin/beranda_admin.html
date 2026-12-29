@@ -539,6 +539,7 @@
       document.getElementById('videoDesc').value = v.desc;
       document.getElementById('videoTier').value = v.tier;
       videoFile.value = v.key;
+      setDownload(v.download);
       document.getElementById('videoPrice').value = v.price || 25;
       document.getElementById('vipPriceWrap').classList.toggle('hidden', !v.vip);
       document.getElementById('submitLabel').textContent = 'Simpan Perubahan';
@@ -574,7 +575,7 @@
         finally { btnSave.disabled = false; }
       }
       if (!title || !desc || !file_key) return showToast('Lengkapi semua isian.');
-      const row = { title, description: desc, is_vip: tier === 'VIP', price, file_key };
+      const row = { title, description: desc, is_vip: tier === 'VIP', price, file_key, allow_download: document.getElementById('allowDownload').checked };
       if (thumbData) row.thumbnail = thumbData;
       const { error } = editingId ? await sb.from('videos').update(row).eq('id', editingId) : await sb.from('videos').insert(row);
       if (error) return alert(error.message);

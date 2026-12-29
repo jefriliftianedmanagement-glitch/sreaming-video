@@ -381,7 +381,7 @@
                </button>
              </div>`;
 
-        const download = v.vip && !isLocked
+        const download = v.download && !isLocked
           ? `<button data-download-id="${v.id}" type="button" class="mt-2 w-full rounded-xl bg-emerald-600 text-white text-xs font-semibold py-2">Download Video</button>`
           : '';
 
@@ -495,7 +495,10 @@
         document.getElementById('playerTitle').textContent = v.title;
         document.getElementById('playerCreator').textContent = v.creator;
         document.getElementById('playerDuration').textContent = v.duration;
-        document.getElementById('playerVideo').poster = v.thumb || '';
+        const player = document.getElementById('playerVideo');
+        player.controlsList = v.download ? '' : 'nodownload';
+        player.oncontextmenu = v.download ? null : (ev) => ev.preventDefault();
+        player.poster = v.thumb || '';
         document.getElementById('playerVideo').src = await videoUrl(v);
         document.getElementById('playerModal').classList.remove('hidden');
       }

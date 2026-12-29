@@ -22,11 +22,12 @@ export default async (req) => {
   if (!auth?.user) return reply(401, { error: 'Sesi tidak valid, login ulang.' });
   const uid = auth.user.id;
 
-  const { data: video } = await db.from('videos').select('is_vip, file_key').eq('id', id).maybeSingle();
+  const { data: video } = await db.from('videos').select('is_vip, file_key, allow_download').eq('id', id).maybeSingle();
   if (!video) return reply(404, { error: 'Video tidak ditemukan.' });
-  if (video.is_vip) {
-    const { data: me } = await db.from('profiles').select('role').eq('id', uid).maybeSingle();
-    if (me?.role !== 'admin') {
+  const { data: me } = await db.from('profiles').select('role').eq('id', uid).maybeSingle();
+  if (me?.role !== 'admin') {
+    if (q.has('download') && !video.allow_download) return reply(403, { error: 'Video ini tidak bisa diunduh.' });
+    if (video.is_vip) {
       const { data: paid } = await db.from('orders').select('id')
         .eq('video_id', id).eq('user_id', uid).eq('status', 'approved').limit(1);
       if (!paid?.length) return reply(403, { error: 'Video ini belum Anda beli.' });
