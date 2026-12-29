@@ -12,14 +12,20 @@ function checkProof(text, price, name, now = new Date()) {
   }
   for (const m of text.matchAll(/(\d{1,2})[\/-](\d{1,2})[\/-](20\d\d)/g)) dates.push(new Date(+m[3], m[2] - 1, +m[1]));
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const trxId = (text.match(/\d{10,}/g) || []).sort((a, b) => b.length - a.length)[0] || null;
+  // sidik jari transaksi: tanggal + jam + nominal + semua nomor yang terbaca
+  const time = text.match(/20\d\d\D{0,8}?([01]?\d|2[0-3])\s?[:.]\s?([0-5]\d)(?:[:.]([0-5]\d))?/) || text.match(/\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?\b/);
+  const nums = [...new Set(text.match(/\d{6,}/g) || [])].sort();
+  const d0 = dates[0];
+  const trxId = d0 && time
+    ? [d0.getFullYear(), d0.getMonth() + 1, d0.getDate(), +time[1], time[2], time[3] || '', price, ...nums].join('-')
+    : null;
   const checks = [
     ['Status transaksi berhasil', /berhasil|sukses/i.test(text)],
     ['Aplikasi DANA', /dana/i.test(text)],
     ['Nominal sesuai harga', amounts.includes(price)],
     ['Nama penerima sesuai', !!name && clean(text).includes(clean(name))],
     ['Tanggal hari ini / kemarin', dates.some((d) => { const diff = Math.round((today - d) / 864e5); return diff >= 0 && diff <= 1; })],
-    ['ID transaksi terbaca', !!trxId],
+    ['Waktu transaksi terbaca', !!time],
   ];
   return { checks, trxId, valid: checks.every((c) => c[1]) };
 }

@@ -36,11 +36,15 @@ $('sendTop').onclick = async () => {
   try {
     const { data } = await Tesseract.recognize(file, 'eng');
     const r = checkProof(data.text, coins * settings.coin_price, settings.dana_name);
-    out.innerHTML = r.checks.map((c) => `<p>${c[1] ? '✅' : '❌'} ${c[0]}</p>`).join('');
+    out.innerHTML = r.checks.map((c) => `<p>${c[1] ? '✅' : '❌'} ${c[0]}</p>`).join('') + (r.valid ? '' : `<details><summary>Teks yang terbaca</summary><pre style="white-space:pre-wrap">${esc(data.text)}</pre></details>`);
     if (r.valid) {
       const { error } = await sb.from('topups').insert({ coins, rupiah: coins * settings.coin_price, trx_id: r.trxId });
       out.insertAdjacentHTML('beforeend', `<p><b>${!error ? 'Terkirim. Saldo masuk setelah admin menyetujui.' : error.code === '23505' ? 'Bukti ini sudah pernah dipakai.' : esc(error.message)}</b></p>`);
       if (!error) $('proof').value = '';
+      if (error?.code === '23505') {
+        const { data: old } = await sb.from('topups').select('status').eq('trx_id', r.trxId).eq('user_id', account.id).limit(1);
+        if (old?.length) out.insertAdjacentHTML('beforeend', `<p>Bukti ini sudah Anda kirim sebelumnya. Status: ${{ pending: 'menunggu admin', approved: 'disetujui', rejected: 'ditolak' }[old[0].status]}.</p>`);
+      }
     }
   } catch (err) { out.textContent = 'Gagal: ' + err.message; }
   $('sendTop').disabled = false;
