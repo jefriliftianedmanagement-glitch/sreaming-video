@@ -12,19 +12,37 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="topup" class="cz">
   <button id="sendTop" type="button" class="gold">Konfirmasi Top Up</button><button id="closeTop" type="button">Tutup</button></dialog>`);
 const $ = (id) => document.getElementById(id);
 const total = () => ($('total').textContent = rupiah((+$('coins').value || 0) * settings.coin_price));
+// paket dengan QR bernominal; tanpa paket dipilih memakai QR bebas
+let products = [], picked = null;
+const defaultPacks = $('topup').querySelector('.cz-pack').innerHTML;
+function usePack(p) {
+  picked = p;
+  $('payQr').src = p?.qr_image || settings.qr_image || '../assets/image/qr-code.png';
+  $('payName').textContent = p?.recipient || settings.dana_name || '-';
+  document.querySelectorAll('.cz-pack button').forEach((x) => x.classList.toggle('on', !!p && +x.dataset.p === p.id));
+}
 $('topupBtn').onclick = async () => {
   await refresh();
   $('unit').textContent = rupiah(settings.coin_price);
-  $('payQr').src = settings.qr_image || '../assets/image/qr-code.png';
-  $('payName').textContent = settings.dana_name || '-';
+  const { data } = await sb.from('gold_products').select('*').order('coins');
+  products = (data || []).filter((p) => p.qr_image && Number(p.qr_price) === p.coins * settings.coin_price);
+  $('topup').querySelector('.cz-pack').innerHTML = products.map((p) => `<button type="button" data-p="${p.id}">${COIN(22)} <b>${p.coins}</b><br><small>${rupiah(p.qr_price)}</small></button>`).join('') || defaultPacks;
+  $('coins').value = '';
+  usePack(null);
   $('topMsg').textContent = ''; total();
   $('topup').showModal();
 };
 $('closeTop').onclick = () => $('topup').close();
-$('coins').oninput = total;
+$('coins').oninput = () => { usePack(null); total(); };
 $('topup').querySelector('.cz-pack').onclick = (e) => {
+  const pack = e.target.closest('[data-p]');
+  if (pack) {
+    const p = products.find((x) => x.id === Number(pack.dataset.p));
+    usePack(p); $('coins').value = p.coins; return total();
+  }
   const b = e.target.closest('[data-n]');
   if (!b) return;
+  usePack(null);
   document.querySelectorAll('.cz-pack button').forEach((x) => x.classList.toggle('on', x === b));
   $('coins').value = b.dataset.n; total();
 };
@@ -35,7 +53,7 @@ $('sendTop').onclick = async () => {
   out.textContent = 'Memindai bukti...';
   try {
     const { data } = await Tesseract.recognize(file, 'eng');
-    const r = checkProof(data.text, coins * settings.coin_price, settings.dana_name);
+    const r = checkProof(data.text, coins * settings.coin_price, picked?.recipient || settings.dana_name);
     out.innerHTML = r.checks.map((c) => `<p>${c[1] ? '✅' : '❌'} ${c[0]}</p>`).join('') + (r.valid ? '' : `<details><summary>Teks yang terbaca</summary><pre style="white-space:pre-wrap">${esc(data.text)}</pre></details>`);
     if (r.valid) {
       const { error } = await sb.from('topups').insert({ coins, rupiah: coins * settings.coin_price, trx_id: r.trxId });
