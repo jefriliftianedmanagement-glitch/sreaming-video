@@ -36,7 +36,7 @@ async function adminMfa() {
     d.querySelector('[data-ok]').onclick = async () => {
       const code = d.querySelector('input').value.trim();
       const r = await sb.auth.mfa.challengeAndVerify({ factorId, code });
-      if (r.error) d.querySelector('[data-msg]').textContent = 'Kode salah atau kedaluwarsa.';
+      if (r.error) d.querySelector('[data-msg]').textContent = 'Gagal: ' + r.error.message;
       else finish(true);
     };
   });
