@@ -87,6 +87,10 @@
         <i data-lucide="megaphone" class="w-4 h-4"></i>
         <span>Global Inbox</span>
       </button>
+      <button data-nav="audit" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i data-lucide="shield" class="w-4 h-4"></i>
+        <span>Log Aktivitas</span>
+      </button>
       <a href="../index.html" onclick="sb.auth.signOut(); localStorage.removeItem('sv_admin')" class="flex items-center gap-3 px-3.5 py-3 mt-3 border-t border-slate-200 dark:border-slate-800 text-sm font-semibold text-rose-600"><i data-lucide="log-out" class="w-4 h-4"></i>Keluar</a>
     </nav>
 
@@ -356,6 +360,10 @@
           <button id="mSend" type="button" class="rounded-xl bg-amber-500 text-white font-semibold text-sm px-5 py-2.5">Kirim</button></div>
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><h3 class="font-bold">Pesan terkirim</h3><div id="mHist" class="text-sm"></div></div>
       </section>
+      <section id="tab-audit" class="hidden space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <p class="text-xs text-slate-500 mb-3">100 aktivitas terakhir.</p><div id="auditList" class="text-sm"></div></div>
+      </section>
     </main>
   </div>
 
@@ -441,6 +449,7 @@
       topup: 'Top Up Order',
       users: 'Daftar User',
       inbox: 'Global Inbox',
+      audit: 'Log Aktivitas',
     };
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -635,6 +644,7 @@
   <script src="../js/admin-db.js"></script>
   <script src="../js/admin-users.js"></script>
   <script src="../js/gold-admin.js"></script>
+  <script src="../js/audit.js"></script>
   <script src="../js/avatar.js"></script>
 </body>
 </html>

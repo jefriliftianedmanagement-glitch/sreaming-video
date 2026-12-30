@@ -96,6 +96,7 @@ document.addEventListener('submit', async (e) => {
     let passed = false;
     try { passed = await adminMfa(); } catch (err) { alert('MFA gagal: ' + err.message); }
     if (!passed) return sb.auth.signOut();
+    await sb.rpc('log_admin_login');
   }
   Store.set(isAdmin ? 'admin' : 'user', isAdmin ? p.nickname : email.split('@')[0]);
   location.href = isAdmin ? '../laman_admin/beranda_admin.html' : '../laman_user/beranda_user.html';
