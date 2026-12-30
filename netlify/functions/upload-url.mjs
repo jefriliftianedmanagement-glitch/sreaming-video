@@ -10,8 +10,8 @@ export default async (req) => {
     global: { headers: { Authorization: 'Bearer ' + token } }, auth: { persistSession: false } });
   const { data } = token ? await db.auth.getUser(token) : { data: null };
   if (!data?.user) return Response.json({ error: 'Silakan login dulu.' }, { status: 401 });
-  const { data: me } = await db.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
-  if (me?.role !== 'admin') return Response.json({ error: 'Khusus admin.' }, { status: 403 });
+  const { data: isAdmin } = await db.rpc('is_admin');
+  if (isAdmin !== true) return Response.json({ error: 'Khusus admin.' }, { status: 403 });
 
   const name = new URL(req.url).searchParams.get('name') || '';
   if (!/\.mp4$/i.test(name)) return Response.json({ error: 'Hanya file .mp4' }, { status: 400 });

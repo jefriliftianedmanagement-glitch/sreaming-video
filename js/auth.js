@@ -3,6 +3,45 @@
   const el = document.getElementById(id);
   if (el) { el.type = 'email'; el.placeholder = 'Email'; }
 });
+// Kode Authenticator (TOTP) untuk admin. Menghasilkan true jika lolos.
+async function adminMfa() {
+  const { data: level, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) throw error;
+  if (level.currentLevel === 'aal2') return true;
+  const list = await sb.auth.mfa.listFactors();
+  if (list.error) throw list.error;
+  let factorId = list.data.totp[0]?.id, setup = '';
+  if (!factorId) {
+    // pendaftaran pertama: buang percobaan yang belum selesai
+    for (const f of list.data.all.filter((x) => x.status === 'unverified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const r = await sb.auth.mfa.enroll({ factorType: 'totp' });
+    if (r.error) throw r.error;
+    factorId = r.data.id;
+    setup = `<p>Scan dengan Google Authenticator:</p><img src="${r.data.totp.qr_code.replace(/"/g, '%22')}" alt="QR MFA" style="width:200px;background:#fff;margin:8px auto;display:block">
+      <p style="font-size:12px;word-break:break-all">Atau ketik kunci ini: <b>${r.data.totp.secret}</b></p>`;
+  }
+  const d = document.createElement('dialog');
+  d.style.cssText = 'margin:auto;width:min(92vw,340px);border:0;border-radius:16px;padding:20px;background:#fff;color:#111;text-align:center';
+  d.innerHTML = `<h3 style="font-weight:700;margin-bottom:8px">Verifikasi Admin</h3>${setup}
+    <input inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digit kode" style="width:100%;border:1px solid #999;border-radius:10px;padding:10px;margin:10px 0;text-align:center;color:#111;background:#fff">
+    <p data-msg style="color:#dc2626;font-size:12px;min-height:18px"></p>
+    <button type="button" data-ok style="width:100%;background:#4f46e5;color:#fff;border-radius:10px;padding:10px">Verifikasi</button>
+    <button type="button" data-cancel style="margin-top:10px;color:#555">Batal</button>`;
+  document.body.appendChild(d);
+  d.showModal();
+  return new Promise((done) => {
+    const finish = (ok) => { d.close(); d.remove(); done(ok); };
+    d.oncancel = (e) => { e.preventDefault(); finish(false); };
+    d.querySelector('[data-cancel]').onclick = () => finish(false);
+    d.querySelector('[data-ok]').onclick = async () => {
+      const code = d.querySelector('input').value.trim();
+      const r = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+      if (r.error) d.querySelector('[data-msg]').textContent = 'Kode salah atau kedaluwarsa.';
+      else finish(true);
+    };
+  });
+}
+
 // ID perangkat disimpan di browser dan cookie
 function deviceId() {
   const id = document.cookie.match(/(?:^|; )sv_dev=([\w-]+)/)?.[1] || localStorage.getItem('sv_dev') || crypto.randomUUID();
@@ -53,6 +92,11 @@ document.addEventListener('submit', async (e) => {
   if (error) return alert('Login gagal: ' + error.message);
   const p = await me();
   if (isAdmin && p?.role !== 'admin') { await sb.auth.signOut(); return alert('Akun ini bukan admin.'); }
+  if (isAdmin) {
+    let passed = false;
+    try { passed = await adminMfa(); } catch (err) { alert('MFA gagal: ' + err.message); }
+    if (!passed) return sb.auth.signOut();
+  }
   Store.set(isAdmin ? 'admin' : 'user', isAdmin ? p.nickname : email.split('@')[0]);
   location.href = isAdmin ? '../laman_admin/beranda_admin.html' : '../laman_user/beranda_user.html';
 }, true);

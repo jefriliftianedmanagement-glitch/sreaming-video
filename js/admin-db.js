@@ -1,6 +1,8 @@
 async function loadAdmin() {
   const a = await me();
   if (a?.role !== 'admin') return location.replace('../dasboard_login_admin/admin.html');
+  const { data: level } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (level?.nextLevel === 'aal2' && level.currentLevel !== 'aal2') return location.replace('../dasboard_login_admin/admin.html');
   const [v, o, sold, s] = await Promise.all([
     sb.from('videos').select('*').order('id', { ascending: false }),
     sb.from('topups').select('*, profiles(nickname)').order('id', { ascending: false }),

@@ -24,8 +24,8 @@ export default async (req) => {
 
   const { data: video } = await db.from('videos').select('is_vip, file_key, allow_download').eq('id', id).maybeSingle();
   if (!video) return reply(404, { error: 'Video tidak ditemukan.' });
-  const { data: me } = await db.from('profiles').select('role').eq('id', uid).maybeSingle();
-  if (me?.role !== 'admin') {
+  const { data: isAdmin } = await db.rpc('is_admin');
+  if (isAdmin !== true) {
     if (q.has('download') && !video.allow_download) return reply(403, { error: 'Video ini tidak bisa diunduh.' });
     if (video.is_vip) {
       const { data: paid } = await db.from('orders').select('id')
