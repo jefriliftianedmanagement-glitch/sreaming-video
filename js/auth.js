@@ -83,13 +83,13 @@ document.addEventListener('submit', async (e) => {
     const { error } = await sb.auth.signUp({ email: v('regUsername').trim(), password: v('regPassword'), options: { captchaToken, data: { device_id: deviceId() } } });
     resetCaptcha();
     const limited = error && /database error|BATAS_PERANGKAT/i.test(error.message);
-    return alert(limited ? 'Pendaftaran ditolak. Maksimal 2 akun per perangkat.' : error ? error.message : 'Akun dibuat. Silakan masuk.');
+    return alert(limited ? 'Pendaftaran ditolak. Maksimal 2 akun per perangkat.' : error ? (error.code === 'weak_password' ? 'Password terlalu lemah, gunakan yang lebih panjang.' : 'Pendaftaran gagal. Periksa data Anda lalu coba lagi.') : 'Akun dibuat. Silakan masuk.');
   }
   const isAdmin = f === 'adminLoginForm';
   const email = v(isAdmin ? 'adminUser' : 'loginUsername').trim();
   const { error } = await sb.auth.signInWithPassword({ email, password: v(isAdmin ? 'adminPass' : 'loginPassword'), options: { captchaToken } });
   resetCaptcha();
-  if (error) return alert('Login gagal: ' + error.message);
+  if (error) return alert(error.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa menit.' : /captcha/i.test(error.message) ? 'Verifikasi CAPTCHA gagal, coba lagi.' : 'Email atau password salah.');
   const p = await me();
   if (isAdmin && p?.role !== 'admin') { await sb.auth.signOut(); return alert('Akun ini bukan admin.'); }
   if (isAdmin) {
