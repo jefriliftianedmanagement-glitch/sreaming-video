@@ -75,21 +75,36 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   const v = (id) => document.getElementById(id).value;
   if (f === 'forgotForm') return alert('Lupa password: hubungi admin.');
+  // jeda setelah 5 kali gagal (penghambat di browser)
+  const lockKey = f === 'registerForm' ? 'lock_daftar' : 'lock';
+  const lock = Store.get(lockKey, { n: 0, until: 0 });
+  if (Date.now() < lock.until) return alert(`Terlalu banyak percobaan. Coba lagi ${Math.ceil((lock.until - Date.now()) / 60000)} menit lagi.`);
+  const fail = () => {
+    lock.n += 1;
+    const left = 5 - lock.n;
+    if (left <= 0) Object.assign(lock, { n: 0, until: Date.now() + 900000 });
+    Store.set(lockKey, lock);
+    return left > 0 ? ` Sisa percobaan: ${left}.` : ' Form dikunci 15 menit.';
+  };
   const captchaToken = widgets[f] === undefined ? '' : turnstile.getResponse(widgets[f]);
   if (!captchaToken) return alert('Tunggu verifikasi CAPTCHA selesai, lalu coba lagi.');
   const resetCaptcha = () => turnstile.reset(widgets[f]);   // token hanya sekali pakai
   if (f === 'registerForm') {
     if (v('regPassword') !== v('regConfirm')) return alert('Konfirmasi password tidak sama.');
-    const { error } = await sb.auth.signUp({ email: v('regUsername').trim(), password: v('regPassword'), options: { captchaToken, data: { device_id: deviceId() } } });
+    const { data: signUpData, error } = await sb.auth.signUp({ email: v('regUsername').trim(), password: v('regPassword'), options: { captchaToken, emailRedirectTo: location.origin + '/log-in-user', data: { device_id: deviceId() } } });
     resetCaptcha();
     const limited = error && /database error|BATAS_PERANGKAT/i.test(error.message);
-    return alert(limited ? 'Pendaftaran ditolak. Maksimal 2 akun per perangkat.' : error ? (error.code === 'weak_password' ? 'Password terlalu lemah, gunakan yang lebih panjang.' : 'Pendaftaran gagal. Periksa data Anda lalu coba lagi.') : 'Akun dibuat. Silakan masuk.');
+    const extra = error && !/captcha/i.test(error.message) ? fail() : '';
+    const reason = error?.message.match(/SIGNUP: (.*)/)?.[1];
+    if (reason) return alert(reason + extra);
+    return alert(!error ? (signUpData.session ? 'Akun dibuat. Silakan masuk.' : 'Cek email Anda (juga folder Spam), lalu klik link verifikasi sebelum masuk.') : extra.trim() + ' ' + (limited ? 'Pendaftaran ditolak. Maksimal 2 akun per perangkat.' : error ? (error.code === 'weak_password' ? 'Password terlalu lemah, gunakan yang lebih panjang.' : 'Pendaftaran gagal. Periksa data Anda lalu coba lagi.') : 'Akun dibuat. Silakan masuk.'));
   }
   const isAdmin = f === 'adminLoginForm';
   const email = v(isAdmin ? 'adminUser' : 'loginUsername').trim();
   const { error } = await sb.auth.signInWithPassword({ email, password: v(isAdmin ? 'adminPass' : 'loginPassword'), options: { captchaToken } });
   resetCaptcha();
-  if (error) return alert(error.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa menit.' : /captcha/i.test(error.message) ? 'Verifikasi CAPTCHA gagal, coba lagi.' : 'Email atau password salah.');
+  if (!error) Store.set(lockKey, { n: 0, until: 0 });
+  if (error) return alert(error.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa menit.' : /captcha/i.test(error.message) ? 'Verifikasi CAPTCHA gagal, coba lagi.' : error.code === 'email_not_confirmed' ? 'Email belum diverifikasi. Cek kotak masuk atau folder Spam.' : 'Email atau password salah.' + fail());
   const p = await me();
   if (isAdmin && p?.role !== 'admin') { await sb.auth.signOut(); return alert('Akun ini bukan admin.'); }
   if (isAdmin) {

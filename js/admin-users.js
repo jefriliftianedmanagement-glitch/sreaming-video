@@ -45,7 +45,13 @@ el('uList').onclick = async (e) => {
     if (!Number.isInteger(amount) || !amount || !(await run(sb.rpc('admin_add_gold', { uid: id, amount })))) return;
   }
   if (a === 'toggle' && !(confirm(`${u.active ? 'Nonaktifkan' : 'Aktifkan'} akun ${u.email}?`) && await run(sb.rpc('admin_set_active', { uid: id, val: !u.active })))) return;
-  if (a === 'del' && !(prompt(`HAPUS PERMANEN ${u.email} beserta gold, pembelian, dan komentarnya. Ketik HAPUS:`) === 'HAPUS' && await run(sb.rpc('admin_delete_user', { uid: id })))) return;
+  if (a === 'del') {
+    const answer = prompt(`HAPUS PERMANEN ${u.email} beserta gold, pembelian, dan komentarnya. Ketik HAPUS:`);
+    if (answer === null) return;
+    if (answer.trim().toUpperCase() !== 'HAPUS') return alert('Dibatalkan: kata yang diketik bukan HAPUS.');
+    if (!(await run(sb.rpc('admin_delete_user', { uid: id })))) return;
+    alert('Akun ' + u.email + ' sudah dihapus.');
+  }
   loadUsers();
 };
 el('mSend').onclick = async () => {
